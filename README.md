@@ -29,7 +29,7 @@ node checks/run.mjs -- <command that starts your driver>
 
 The checks need Node 20 or later and nothing else. `--only WAKING`, `--only TASKS`, `--only CONVERSATIONS` or `--only SESSIONS` runs those of one part. WAKING.md can also be built by itself.
 
-The checks look at what your system decides. They start no agent and see no page, so try those yourself: call an agent in a channel, give it a Task, let it ask for your approval, and kill the runner while it works.
+The checks look at what your system decides. They start no agent and see no page, so try those yourself: call an agent in a channel, give it a Task, let it ask for your approval, and kill the runner while it works. On the page of one build that had passed them all, the number of new messages never went down.
 
 An agent runs as you, on your machine, and can do there what you can (SESSIONS 8). If you do not want that, give it a machine or a container of its own.
 
