@@ -112,13 +112,13 @@ These call on the assignee, with the reason `task`:
 - what the Task asks is withdrawn, so that it goes on without an answer (TASKS 4);
 - the last Task it needed is done, or no longer needed (6.4).
 
-The turn belongs to the Task's workroom. Assigning a Task to the one who has it already changes nothing and calls on nobody.
+The turn belongs to the Task's workroom. Assigning a Task to the one who has it already changes nothing and calls on nobody. Nor does assigning one that has ended, if you allow that: it calls when it is reopened.
 
 A Task may be created with a **brief**, a first text for its workroom. For the assignee, the brief belongs to the creation: the two are one call. The same goes for the text given when a Task is reopened. Any other agent the text mentions is called on as usual, with `mention`.
 
 There is one exception: a change the assignee makes itself, in its own turn in that workroom, does not call on it. That turn knows already. Made in a turn elsewhere, it does: a Task an agent gives itself starts a turn in the Task, beside the one that made it. And what someone else changes always does, also when they work in the same workroom.
 
-When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, for the same reason. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that has called on the new one before, for whatever reason, is not passed on to it, unless that call was withdrawn before the new one was given it. (`ada` asks `bo`, and a person writes "Not yet!" in the workroom, which calls on both. Before either is given it, `bo` gets the Task. It has to hear that, once.)
+When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, for the same reason. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that has called on the new one before, for whatever reason, is not passed on to it, unless that call was withdrawn before the new one was given it. (`ada` asks `bo`, and a person writes "Not yet!" in the workroom, which calls on both. Before either is given it, `bo` gets the Task. It has to hear that, once.) Nor is a message passed on to the agent that wrote it (3).
 
 A call that no turn was given yet keeps its hop (8). One that a turn was given gets at least the hop of the change that hands the Task on. Without this, two agents could hand a Task to each other forever.
 
@@ -145,11 +145,11 @@ A question is owed until it is answered. But it is handed over only once: a turn
 
 ### 6.4 Being held up
 
-A Task can need other Tasks to be done first. It is **held up** while one of them is not done, canceled ones included, and also while it is waiting.
+A Task can need other Tasks to be done first. It is **held up** while one of them is not done, canceled ones included.
 
 (Whether a needed Task that is reopened after the assignee has begun holds it up again is yours to decide, TASKS 6.)
 
-While a Task is held up, `task` calls are kept and not handed over. They are, together, as soon as nothing holds it up. When the last of the needed Tasks that were not done is done, or dropped, that is itself such a call, one for each Task it releases. It has a hop like any change: whoever finished or dropped that Task caused it. Dropping a need that was done already releases nothing. `question`, `workroom`, `asked` and `mention` calls are not kept back.
+While a Task is held up, **or waiting**, `task` calls are kept and not handed over. They are, together, as soon as it is neither. When the last of the needed Tasks that were not done is done, or dropped, that is itself such a call, one for each Task it releases. It has a hop like any change: whoever finished or dropped that Task caused it. Dropping a need that was done already releases nothing. `question`, `workroom`, `asked` and `mention` calls are not kept back.
 
 ## 7. Turns
 

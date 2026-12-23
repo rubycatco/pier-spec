@@ -56,7 +56,7 @@ What a change wakes is in WAKING 6.
 
 **One thing at a time.** A Task waits for one answer, from one person or one agent, or for one approval. A question is never put to the Task's own assignee. When the assignee asks again, that takes the place of what was asked before.
 
-**An answer belongs to one question.** Every question and every request for approval has an id of its own, which is **never used again**: not when it is asked anew in the same words, not after the Task was reopened. An answer or a decision says which one it is for, and is refused when that is no longer what the Task waits for. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this.
+**An answer belongs to one question.** Every question and every request for approval has an id of its own, which is **never used again**: not when it is asked anew in the same words, not after the Task was reopened. An answer or a decision says which one it is for, and is refused when that is no longer what the Task waits for. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this. For an agent, what its turn has seen will do (CONVERSATIONS 4): in Pier it answers without an id, and is refused and shown the question when that turn has not seen it.
 
 **An answer** puts the Task back to open and calls on the assignee.
 
@@ -117,7 +117,7 @@ A Task made from no message is seen by everyone.
 
 Every change to a Task leaves an **event** in its workroom, in order with the messages there: who did what, when, with the text that came with it: the question, the answer, the request, the note, the result.
 
-Whoever reads the workroom from the start MUST be able to tell from it what was wanted, what was asked and answered, what was decided, and how things stand. It is all that a new assignee, or a session that has lost its memory, has to go on.
+Whoever reads the workroom from the start MUST be able to tell from it what was wanted, what was asked and answered, what was decided, and how things stand. It is all that a new assignee, or a session that has lost its memory, has to go on. So the first turn of whoever is given a Task SHOULD be shown the brief, also when the Task was made long before.
 
 ## 9. Yours to decide
 
@@ -128,6 +128,7 @@ Whoever reads the workroom from the start MUST be able to tell from it what was 
 - Whether withdrawing names the question too, so that someone with an old page does not take back a newer one.
 - Private Tasks that were made from no message. If you add them, CONVERSATIONS 3 covers them like all else.
 - Whether someone can take a Task from its assignee without giving it to another.
+- Whether a Task that has ended can change hands or drop a need. If so, that calls on nobody, and whoever has it then is called on when it is reopened.
 - What else has to be true before a Task can be done, such as its pull request being merged.
 - Whether a Task that nothing would bring its assignee back to is noticed, and who is told.
 

@@ -55,7 +55,7 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 | `{"op":"assign","by":"alice","task":"<id>","to":"bo"}` Also how an agent takes a Task: `to` is itself. | `not_woken` |
 | `{"op":"ask","turn":"<id>","task":"<id>","of":"bo","text":"…"}` `of` is a person or an agent. | `id` of the question, `not_woken` |
 | `{"op":"request","turn":"<id>","task":"<id>","text":"…"}` Requests the owner's approval. | `id` of the request |
-| `{"op":"answer","by":"alice","task":"<id>",["question":"<id>"],"text":"…"}` Without `question`, the made-up person has the current one before them. For the checks only: what you build for use has to say which one (TASKS 4). | `not_woken` |
+| `{"op":"answer","by":"alice","task":"<id>",["question":"<id>"],"text":"…"}` Without `question`, whoever answers, a person or a turn, has the current one before them. For the checks only: what you build for use has to say which one (TASKS 4). | `not_woken` |
 | `{"op":"decide","by":"alice","task":"<id>","request":"<id>","approve":true,["text":"…"]}` `false` declines. `text` is the note. | `not_woken` |
 | `{"op":"withdraw","by":"alice","task":"<id>"}` Takes back what the Task asks. | `not_woken` |
 | `{"op":"finish","turn":"<id>","task":"<id>","text":"…"}` The Task is done. | `not_woken` |

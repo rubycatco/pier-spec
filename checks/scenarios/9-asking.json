@@ -216,6 +216,7 @@
       {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
       {"op":"withdraw","turn":"$t1","task":"$k1"},
       {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q2"},
+      {"op":"end","turn":"$t1","ok":true},
       {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
       {"op":"finish","by":"alice","task":"$k1","text":"Done."},
       {"op":"reopen","by":"alice","task":"$k1","text":"Once more."},

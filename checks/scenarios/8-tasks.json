@@ -190,6 +190,23 @@
     ]
   },
   {
+    "name": "an agent's own words are not passed on to it with the Task",
+    "spec": "WAKING 6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Have a look at it.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"It fails on empty files.","as":"m2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip them or fail?"},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "two turns that both go on do not keep waking each other",
     "spec": "WAKING 7",
     "agents": ["ada","bo"],
