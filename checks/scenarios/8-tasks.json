@@ -142,14 +142,17 @@
     ]
   },
   {
-    "name": "dropping a canceled need hands over the Task when the others are done",
-    "spec": "TASKS 6",
-    "agents": ["ada"],
-    "channels": {"general":["ada"]},
+    "name": "dropping a canceled need is a call of its own when the others are done",
+    "spec": "WAKING 6.4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
     "steps": [
       {"op":"create_task","by":"alice","title":"One","as":"k0"},
       {"op":"create_task","by":"alice","title":"Two","as":"k2"},
-      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0","$k2"],"as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Have the importer fixed after those two.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"create_task","turn":"$t1","title":"Fix the importer","assignee":"ada","needs":["$k0","$k2"],"as":"k1"},
+      {"op":"end","turn":"$t1","ok":true},
       {"op":"finish","by":"alice","task":"$k0","text":"Done."},
       {"op":"cancel","by":"alice","task":"$k2","text":"No longer wanted."},
       {"wakes":[]},
