@@ -118,7 +118,7 @@ A Task may be created with a **brief**, a first text for its workroom. For the a
 
 There is one exception: a change the assignee makes itself, in its own turn in that workroom, does not call on it. That turn knows already. Made in a turn elsewhere, it does: a Task an agent gives itself starts a turn in the Task, beside the one that made it. And what someone else changes always does, also when they work in the same workroom.
 
-When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, for the same reason. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that has called on the new one before, for whatever reason, is not passed on to it, unless that call was withdrawn before the new one was given it. (`ada` asks `bo`, and a person writes "Not yet!" in the workroom, which calls on both. Before either is given it, `bo` gets the Task. It has to hear that, once.) Nor is a message passed on to the agent that wrote it (3).
+When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, for the same reason. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that has called on the new one before, for whatever reason, is not passed on to it, unless that call was withdrawn before the new one was given it. (`ada` asks `bo`, and a person writes "Not yet!" in the workroom, which calls on both. Before either is given it, `bo` gets the Task. It has to hear that, once.) Nor does a `workroom` call go to the agent that wrote the message (3).
 
 A call that no turn was given yet keeps its hop (8). One that a turn was given gets at least the hop of the change that hands the Task on. Without this, two agents could hand a Task to each other forever.
 
@@ -206,7 +206,7 @@ So agents can pass a conversation on three times by talking, and much further by
 
 A call at or over its limit is **withheld**: it wakes nobody, not now and not later, even when the agent is woken in the same conversation for something else. The message itself is stored and can be read like any other.
 
-The sender MUST be told at once, in the answer to what it sent or did, which agents were not woken because of the limit. It is told only of agents that would otherwise have been called on, not of followers an agent's reply never wakes. The people in the conversation SHOULD be able to see it too.
+The sender MUST be told at once, in the answer to what it sent or did, which agents were not woken because of the limit. It is told only of agents that would otherwise have been called on, not of followers an agent's reply never wakes. One that the same change sets going all the same, by a call that had been kept back until then (6.4), need not be named. The people in the conversation SHOULD be able to see it too.
 
 The limits are on waking. Two turns that both go on and keep reading what the other writes can talk for as long as they run. Ending turns that run too long is not in this part.
 

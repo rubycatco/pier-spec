@@ -525,7 +525,7 @@
   },
   {
     "name": "a Task that two agents hand back and forth stops at the limit",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -583,7 +583,7 @@
   },
   {
     "name": "a message that names the one asked is still its to hear when the question is withdrawn",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [

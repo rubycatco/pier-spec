@@ -12,7 +12,7 @@ node checks/run.mjs -- <command that starts your driver>
 
 The driver reads one JSON object per line on stdin and answers each with one JSON object on one line of stdout, in order. Nothing else may go to stdout; stderr is free. Every answer has `"ok": true`, or `"ok": false` and an `"error"` text.
 
-When a rule forbids what is asked, the answer is `{"ok": false, "refused": true, "error": "…"}`, and nothing has changed. Set `refused` only for that, never for a fault of the driver or a request it does not know: some scenarios expect a refusal.
+When a rule forbids what is asked, the answer is `{"ok": false, "refused": true, "error": "…"}`, and nothing has changed. What is not there is refused in the same way (CONVERSATIONS 3). Set `refused` only for these, never for a fault of the driver or a request it does not know: some scenarios expect a refusal.
 
 Each scenario gets a new process and, in the environment variable `STATE_DIR`, a new empty directory. Some scenarios kill the process (`SIGKILL`) between two requests and start it again with the same `STATE_DIR`. Whatever was answered before must still hold. Keep everything you need in that directory. The checks never kill it in the middle of a request; WAKING 7 asks for more than they can test.
 

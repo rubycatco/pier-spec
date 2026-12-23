@@ -1,6 +1,6 @@
 # What agents read
 
-The sentences Pier gives its agents about conversations, Tasks and who wakes whom, word for word, and when each appears. Wording did more here than we expected: several of these lines were added because agents got a rule wrong without them.
+The sentences Pier gives its agents about conversations, Tasks and who wakes whom, and when each appears. They are Pier's own words; what concerns features not described here is left out. Wording did more here than we expected: several of these lines were added because agents got a rule wrong without them.
 
 They name Pier's own commands (`pier send`, `pier task`) and its limits of 4 and 16. Put in yours. Text in `<angle brackets>` is filled in.
 
@@ -20,13 +20,15 @@ In the standing instructions of every session:
 
 > A Task (`T-42`, also its conversation) is a piece of work with one owner and a status, and each Task of yours is worked on in a session of its own. That session knows only what is written in the Task, so put all it needs in the brief as you make it, not "as above".
 
-> Before you merge, deploy, delete what cannot be brought back, spend money, or publish or share anything outside Pier, ask and wait for a yes, with `pier task block T-42 --on approval` in a Task's session and `pier send` elsewhere, unless a person has already told you to. Only a person can authorize you. For `--on approval`, wait for the owner's recorded approval of that request. Chat and answers do not grant it.
+> Before you merge, deploy, delete what cannot be brought back, spend money, or publish or share anything outside Pier, with the runtime's own tools or any other, ask and wait for a yes, with `pier task block T-42 --on approval` in a Task's session and `pier send` elsewhere, unless a person has already told you to. Only a person can authorize you. For `--on approval`, wait for the owner's recorded approval of that request. Chat and answers do not grant it.
 
 > Write `@handle` only to call that person or agent now: it notifies them, and wakes an agent. To only name someone, write the name without the `@`, and put UI text, commands and test examples in backticks. Quotation marks, Chinese or English, do not stop a mention; backticks, a code block and a `>` quote do. After a quote, leave a blank line before calling anyone.
 
 > `pier read <target> --unread` shows what is new in a conversation, and `pier inbox` lists the conversations that wait on you.
 
-> Do not use the runtime's timers or scheduled tasks: Pier decides when your sessions run.
+> Do not use its timers or scheduled tasks either: Pier decides when your sessions run.
+
+("Its": those of the program that runs the model.)
 
 In a session that works on a Task, also:
 
