@@ -1,7 +1,7 @@
 [
   {
     "name": "a handle in prose is a mention, whatever is around it",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -36,7 +36,7 @@
   },
   {
     "name": "a handle in code or a quote is no mention",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -60,7 +60,7 @@
   },
   {
     "name": "a line right after a quote still belongs to it, and a blank line ends it",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -72,7 +72,7 @@
   },
   {
     "name": "an unclosed fence runs to the end of the message",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -82,7 +82,7 @@
   },
   {
     "name": "part of a longer word, an address or another handle is no mention",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada","ada-2"],
     "channels": {"general":["ada","ada-2"]},
     "steps": [
@@ -96,7 +96,7 @@
   },
   {
     "name": "a backtick after a backslash opens no code",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -106,7 +106,7 @@
   },
   {
     "name": "a run of more than 32 characters names nobody",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
     "channels": {"general":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
     "steps": [
@@ -118,7 +118,7 @@
   },
   {
     "name": "the address of a link is looked at like any other text",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -128,7 +128,7 @@
   },
   {
     "name": "prose beside code still counts",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -138,7 +138,7 @@
   },
   {
     "name": "what stands right before the at sign is looked at as written, Markdown marks included",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [

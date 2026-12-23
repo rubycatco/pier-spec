@@ -1,7 +1,7 @@
 [
   {
     "name": "a person's @all wakes every agent in the channel, and none outside it",
-    "spec": "5.1",
+    "spec": "WAKING 5.1",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -11,7 +11,7 @@
   },
   {
     "name": "an agent's @all wakes nobody",
-    "spec": "5.1",
+    "spec": "WAKING 5.1",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -24,7 +24,7 @@
   },
   {
     "name": "@all in code or a quote is no @all",
-    "spec": "5.1",
+    "spec": "WAKING 5.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -35,7 +35,7 @@
   },
   {
     "name": "@all outside a channel is plain text",
-    "spec": "5.1",
+    "spec": "WAKING 5.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -51,7 +51,7 @@
   },
   {
     "name": "@all in a thread reaches the channel, and makes nobody follow the thread",
-    "spec": "5.1",
+    "spec": "WAKING 5.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -66,7 +66,7 @@
   },
   {
     "name": "one named beside @all follows the thread",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -81,7 +81,7 @@
   },
   {
     "name": "a watching agent is woken by a person's new message in the channel, the others are not",
-    "spec": "5.2",
+    "spec": "WAKING 5.2",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -92,7 +92,7 @@
   },
   {
     "name": "a watching agent is not woken by an agent's message, nor by a reply in a thread it does not follow",
-    "spec": "5.2",
+    "spec": "WAKING 5.2",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -108,7 +108,7 @@
   },
   {
     "name": "watching counts from when it began, and ends when it is switched off",
-    "spec": "5.2",
+    "spec": "WAKING 5.2",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -125,7 +125,7 @@
   },
   {
     "name": "a watching agent that is also named is called on once, as named",
-    "spec": "5.2",
+    "spec": "WAKING 5.2",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -138,7 +138,7 @@
   },
   {
     "name": "an agent that wrote in a thread is woken by a person's later reply",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -152,7 +152,7 @@
   },
   {
     "name": "an agent named in a thread follows it from then on",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -166,7 +166,7 @@
   },
   {
     "name": "whoever wrote the message a thread hangs from follows it",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -180,7 +180,7 @@
   },
   {
     "name": "whom the message a thread hangs from names follows it, before saying a word there",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -193,7 +193,7 @@
   },
   {
     "name": "an agent's reply in a thread wakes whom it names, and not the others who follow",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -210,7 +210,7 @@
   },
   {
     "name": "an agent that stopped following a thread is woken there only by its name",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -230,7 +230,7 @@
   },
   {
     "name": "following again does not bring back what was said meanwhile",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -248,7 +248,7 @@
   },
   {
     "name": "what still waits only because the agent watched or followed goes when it stops",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -269,7 +269,7 @@
   },
   {
     "name": "an agent whose mention the hop limit held back follows the thread all the same",
-    "spec": "5.3",
+    "spec": "WAKING 5.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [

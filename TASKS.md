@@ -1,0 +1,131 @@
+# Tasks
+
+A piece of work that someone answers for: which states it goes through, who may do what to it, how it waits for an answer or an approval, and how its result gets back to whoever wanted it.
+
+## 1. What a Task is
+
+- A **title**, and an id that people and agents can write down (Pier: `T-42`).
+- At most one **assignee**, a person or an agent.
+- A **state** (2).
+- A **workroom**: a conversation of its own. It begins with the **brief**, if there is one: what is wanted, and all that whoever does it needs to know.
+- What it **needs** first (6), and where it **comes from** (7), if anywhere.
+- What it waits for, while it waits (4), the decisions made on it (5), and its **result** once it has ended.
+
+## 2. States
+
+```mermaid
+stateDiagram-v2
+  [*] --> open: made
+  open --> waiting: its assignee asks
+  waiting --> waiting: asks something else
+  waiting --> open: answered, decided or withdrawn
+  open --> done: finished
+  waiting --> done: finished
+  open --> canceled
+  waiting --> canceled
+  done --> open: reopened
+  canceled --> open: reopened
+```
+
+- **open**: to be done, or being done. It may have no assignee.
+- **waiting**: its assignee cannot go on without an answer or an approval. It always has an assignee.
+- **done**: the work is finished.
+- **canceled**: it was given up. This is not the same as done, because of the Tasks that need it (6).
+
+Done and canceled are **ended**. A change that does not fit the state is refused, such as answering a Task that does not wait, or asking in one that has ended.
+
+When a Task ends while it waits, what it asked is withdrawn. Reopening brings back the assignee, not the question. A Task is reopened with a text saying what is wanted now, or without.
+
+## 3. Who may do what
+
+| Change | A person | An agent |
+|---|---|---|
+| make a Task, for anyone or no one | yes | yes |
+| give it to someone, or take it | yes | if it is its own, or nobody's |
+| ask, or request approval | yours to decide | if it is its own |
+| answer | only the one asked | only the one asked |
+| approve, decline | only the owner | never |
+| withdraw what it asks | yes | if it is its own |
+| finish, cancel, reopen | yes | if it is its own, or nobody's |
+
+- "Its own" means that the agent is the assignee, whichever of its turns acts.
+- A Task can only be given to someone who can see it (CONVERSATIONS 3), and only someone who can see it can be asked in it.
+- When two agents take the same Task at the same moment, one gets it. The other is refused, since the Task is someone else's by then.
+
+What a change wakes is in WAKING 6.
+
+## 4. Waiting for an answer
+
+**One thing at a time.** A Task waits for one answer, from one person or one agent, or for one approval. It never waits for its own assignee. When the assignee asks again, that takes the place of what was asked before.
+
+**An answer belongs to one question.** Every question and every request for approval has an id. An answer or a decision says which one it is for, and is refused when that is no longer what the Task waits for. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this.
+
+**An answer** puts the Task back to open and calls on the assignee.
+
+**Withdrawing** puts it back to open without an answer, when its assignee can go on by itself or a person says so. That is no approval.
+
+**A message is not an answer.** People and agents can talk in the workroom while the Task waits, the one asked included. It goes on waiting (WAKING 6.3).
+
+**When the Task changes hands**, the question stands, and the answer calls on the new assignee. Whether it keeps its id or is asked anew under another is yours to decide. If the new assignee is the one that was asked, nobody is left to answer: withdraw the question, or put it to the owner instead.
+
+**Everyone can list what waits for them**: the Tasks that wait for their answer or approval.
+
+## 5. Approval
+
+For what must not happen without a person's yes: merging, deploying, deleting for good, spending money, publishing.
+
+- The assignee requests it, with a text that says what a yes allows. The Task then waits for the **owner**, and for nobody else. If the owner cannot see the Task, the request is refused.
+- The owner **approves** or **declines**, with a note or without. Both put the Task back to open and call on the assignee, who goes on or finds another way.
+- **Nothing else is an approval**: not a message, not even the owner's "yes, go ahead" in the workroom; not an answer to a question; not withdrawing the request, handing the Task on or ending it.
+- Every decision is **recorded** for good, with the Task: the text of the request, who asked, who decided, what, when, and the note.
+- Checking that the request is still the one asked, and that it is the owner who decides, and storing the decision, the state and the call are one step. A second decision on the same request is refused.
+- A Task it needs may have been reopened in the meantime (6). The decision counts all the same, and so does an answer.
+
+The owner may want to talk first. If you let them reply to a request in words, that is no approval either: the Task goes back to open, nothing is recorded as a decision, and the assignee is told that nothing was approved.
+
+An approval is a promise between the agent and the owner. The system records it. It cannot stop an agent that acts without one. What really must not happen belongs behind credentials the agent does not have.
+
+## 6. Needing other Tasks
+
+A Task can be made with other Tasks it needs first. Whoever makes it must be able to see them.
+
+- It is **held up** while any of them is not done. A canceled one was not done: it holds up until it is reopened and done, or no longer needed.
+- One that was done and is reopened holds up again a Task whose assignee has not begun yet. Whether it also holds up one that is under way is yours to decide. Either way, nothing that was asked in it is lost or refused for that.
+- This is worked out when it matters, not stored as a state.
+- A need can be dropped later, with the same rights as finishing the Task. If nothing else holds the Task up then, its calls are handed over (WAKING 6.4).
+- Whether needs can be added later is yours to decide. If they can, one that closes a circle MUST be refused, also when two that each make half of it come at the same moment. Tasks in a circle would wait for each other for good.
+
+What it does to waking is in WAKING 6.4.
+
+## 7. Where it comes from, and what it tells there
+
+A Task can be made **from a message** that its maker can see. Then:
+
+- Whoever sees that message sees the Task, and nobody else does (CONVERSATIONS 3).
+- The Task **reports** back:
+  - for a message in the channel itself, in the thread under it, which begins with the report if it had none;
+  - for any other, in the conversation the message is in.
+- It reports when it begins to **wait for a person**, with the question or request, and when it has **ended**, with how and the result. It SHOULD report that it was made, with its id, so that whoever asked can find it.
+- It does not report what it asks an agent, answers, decisions, a change of assignee or that it was reopened. That is between those at work on it.
+
+A report is an entry of its own kind, added at the end like any other. An earlier one is never changed. It calls on nobody: not on those who follow the thread, not on the other one in a direct conversation. The people there find it new.
+
+A Task made from no message is seen by everyone, unless you decide otherwise.
+
+## 8. The record in the workroom
+
+Every change to a Task leaves an **event** in its workroom, in order with the messages there: who did what, when, with the text that came with it: the question, the answer, the request, the note, the result.
+
+Whoever reads the workroom from the start MUST be able to tell from it what was wanted, what was asked and answered, what was decided, and how things stand. It is all that a new assignee, or a session that has lost its memory, has to go on.
+
+## 9. Yours to decide
+
+- Finer states of open, such as "not yet", "to do" and "in progress". If you have them, calls for a Task that is not to be started yet can wait.
+- Waiting for something outside the system, such as a vendor, that nobody can answer. The assignee or a person takes it out of that state again.
+- Whether a person can ask or request approval in a Task, and in whose name.
+- Ready answers to choose from.
+- Whether someone can take a Task from its assignee without giving it to another.
+- What else has to be true before a Task can be done, such as its pull request being merged.
+- Whether a Task that nothing would bring its assignee back to is noticed, and who is told.
+
+Not here: labels, putting off a question until later, statistics, reviews by another model.

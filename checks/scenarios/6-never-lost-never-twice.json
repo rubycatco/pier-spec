@@ -1,7 +1,7 @@
 [
   {
     "name": "asking again starts nothing twice",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -15,7 +15,7 @@
   },
   {
     "name": "an agent at work elsewhere is woken once its turn ends",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -31,7 +31,7 @@
   },
   {
     "name": "of two places that wait, the one that has waited longest comes first",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -49,7 +49,7 @@
   },
   {
     "name": "a person's further message where the agent is at work is handed over once",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -64,7 +64,7 @@
   },
   {
     "name": "a Task's turn and the agent's other turn go on side by side",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -81,7 +81,7 @@
   },
   {
     "name": "a turn that failed is given the same again",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -95,7 +95,7 @@
   },
   {
     "name": "a message accepted just before the server died still wakes",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -108,7 +108,7 @@
   },
   {
     "name": "a turn at work when the server died is not started again",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -123,7 +123,7 @@
   },
   {
     "name": "what a finished turn was given does not come back after the server died",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -136,7 +136,7 @@
   },
   {
     "name": "what arrived while the agent was at work survives the server's death",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -150,7 +150,7 @@
   },
   {
     "name": "hops, watching and following survive the server's death",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -175,7 +175,7 @@
   },
   {
     "name": "reading a message in a turn elsewhere does not count as having dealt with it",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -189,7 +189,7 @@
   },
   {
     "name": "answering a message in a turn elsewhere does",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -204,7 +204,7 @@
   },
   {
     "name": "a new message in the channel answers nothing that was said there",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -219,7 +219,7 @@
   },
   {
     "name": "a reply in a Task from its assignee's turn elsewhere leaves the Task its message",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -237,7 +237,7 @@
   },
   {
     "name": "a reply in a direct conversation from a turn elsewhere deals with what it answers",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -252,7 +252,7 @@
   },
   {
     "name": "a reply deals with what the turn had read there, not with what came after",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -271,7 +271,7 @@
   },
   {
     "name": "a reply from a Task's turn leaves the agent's other turn its message",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -289,7 +289,7 @@
   },
   {
     "name": "what a turn was given comes back when it fails, also if the agent stopped following meanwhile",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [

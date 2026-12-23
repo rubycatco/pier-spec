@@ -1,7 +1,7 @@
 [
   {
     "name": "two agents that keep naming each other stop at hop 4, and the last is told",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -23,7 +23,7 @@
   },
   {
     "name": "a person's message starts the count over",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -45,7 +45,7 @@
   },
   {
     "name": "a turn given several messages counts from the lowest hop among them",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -63,7 +63,7 @@
   },
   {
     "name": "nothing is said of a message at the limit that would have woken nobody",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -86,7 +86,7 @@
   },
   {
     "name": "two agents that ask and answer in a Task go on to hop 16",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -144,7 +144,7 @@
   },
   {
     "name": "past hop 4 giving a Task still wakes its assignee, and the agent its brief names is not woken",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -164,7 +164,7 @@
   },
   {
     "name": "what the limit held back stays held back when the agent is woken there again",
-    "spec": "8",
+    "spec": "WAKING 8",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [

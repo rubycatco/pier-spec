@@ -1,0 +1,250 @@
+[
+  {
+    "name": "everyone reads a conversation in the same order",
+    "spec": "CONVERSATIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"Two.","as":"m2"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Three.","as":"m3"},
+      {"op":"read","by":"alice","in":{"direct":"ada"},"shows":[{"kind":"message","by":"alice","text":"One.","id":"$m1"},{"kind":"message","by":"ada","text":"Two.","id":"$m2"},{"kind":"message","by":"alice","text":"Three.","id":"$m3"}]},
+      {"op":"read","turn":"$t1","in":{"direct":"alice"},"shows":[{"kind":"message","by":"alice","text":"One.","id":"$m1"},{"kind":"message","by":"ada","text":"Two.","id":"$m2"},{"kind":"message","by":"alice","text":"Three.","id":"$m3"}]}
+    ]
+  },
+  {
+    "name": "a reply in a thread is in the thread and not in the channel",
+    "spec": "CONVERSATIONS 1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The plan for May","as":"m1"},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"It needs a date.","as":"m2"},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"kind":"message","by":"alice","text":"The plan for May","id":"$m1"}]},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[{"kind":"message","by":"alice","text":"It needs a date.","id":"$m2"}]}
+    ]
+  },
+  {
+    "name": "an agent's message is held back when it has not seen the latest, and goes out once it has been shown it",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada shall we ship today?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Wait, the build is red.","as":"m2"},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Yes, shipping now.","check":true,"held":["$m2"]},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"kind":"message","by":"alice","text":"@ada shall we ship today?"},{"kind":"message","by":"alice","text":"Wait, the build is red."}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Then not today.","as":"m3","check":true},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"kind":"message","by":"alice","text":"@ada shall"},{"kind":"message","by":"alice","text":"Wait"},{"kind":"message","by":"ada","text":"Then not today.","id":"$m3"}]}
+    ]
+  },
+  {
+    "name": "what is said after an agent was held back holds it back again",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m1"]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two.","as":"m2"},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m2"]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","as":"m3","check":true}
+    ]
+  },
+  {
+    "name": "reading counts as seeing",
+    "spec": "CONVERSATIONS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two."},
+      {"op":"read","turn":"$t1","in":{"channel":"general"}},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Both read.","as":"m3","check":true}
+    ]
+  },
+  {
+    "name": "having seen the last message is not having seen those before it",
+    "spec": "CONVERSATIONS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two.","as":"m2"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Three.","as":"m3"},
+      {"op":"read","turn":"$t1","in":{"channel":"general"},"newest":1,"shows":[{"kind":"message","by":"alice","text":"Three.","id":"$m3"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m1","$m2"]}
+    ]
+  },
+  {
+    "name": "its own messages do not hold an agent back",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"One.","as":"m1","check":true},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Two.","as":"m2","check":true},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"And this.","as":"m3","check":true},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"And that.","as":"m4","check":true}
+    ]
+  },
+  {
+    "name": "what one turn has seen is not what another agent's turn has seen",
+    "spec": "CONVERSATIONS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something else.","as":"m5"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m5"],"as":"t2"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"read","turn":"$t1","in":{"channel":"general"}},
+      {"op":"send","turn":"$t2","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m1"]}
+    ]
+  },
+  {
+    "name": "in a thread only the thread counts, and in the channel only the channel",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"read","turn":"$t1","in":{"channel":"general"}},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Another topic","as":"m2"},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"On the first one.","as":"m3","check":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Go on.","as":"m4"},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"I will.","check":true,"held":["$m4"]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"And here.","check":true,"held":["$m2"]}
+    ]
+  },
+  {
+    "name": "people are never held back",
+    "spec": "CONVERSATIONS 5",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"One."},
+      {"op":"send","by":"bob","to":{"channel":"general"},"text":"Two.","as":"m2","check":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Three.","as":"m3","check":true}
+    ]
+  },
+  {
+    "name": "a message held back calls on nobody",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"@bo please check","check":true,"held":["$m1"]},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"@bo please check","as":"m2","check":true},
+      {"wakes":[{"agent":"bo","in":{"channel":"general"},"hop":1,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "a message held back is no reply: what waited there still wakes the agent",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada is it green?","as":"m2"},
+      {"op":"read","turn":"$t1","in":{"thread":"$m1"}},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"The nightly one, @ada.","as":"m3"},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"It is.","check":true,"held":["$m3"]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2","$m3"]}]}
+    ]
+  },
+  {
+    "name": "a message that goes out as it stands deals only with what the turn had seen",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada is it green?","as":"m2"},
+      {"op":"read","turn":"$t1","in":{"thread":"$m1"}},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"The nightly one, @ada.","as":"m3"},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"It is.","as":"m4"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "what a turn has seen survives the server's death",
+    "spec": "CONVERSATIONS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"read","turn":"$t1","in":{"channel":"general"}},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two.","as":"m2"},
+      {"crash":true},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m2"]},
+      {"crash":true},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","as":"m3","check":true}
+    ]
+  },
+  {
+    "name": "what a person has read is not new to them, whatever others have read",
+    "spec": "CONVERSATIONS 6",
+    "people": ["alice","bob","carl"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two.","as":"m2"},
+      {"op":"new","by":"bob","in":{"channel":"general"},"has":["$m1","$m2"]},
+      {"op":"read","by":"bob","in":{"channel":"general"}},
+      {"op":"new","by":"bob","in":{"channel":"general"},"ids":[]},
+      {"op":"new","by":"carl","in":{"channel":"general"},"has":["$m1","$m2"]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Three.","as":"m3"},
+      {"op":"new","by":"bob","in":{"channel":"general"},"ids":["$m3"]},
+      {"crash":true},
+      {"op":"new","by":"bob","in":{"channel":"general"},"ids":["$m3"]}
+    ]
+  },
+  {
+    "name": "opening a long conversation at its end leaves the rest new",
+    "spec": "CONVERSATIONS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two.","as":"m2"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Three.","as":"m3"},
+      {"op":"read","by":"bob","in":{"channel":"general"},"newest":1},
+      {"op":"new","by":"bob","in":{"channel":"general"},"has":["$m1","$m2"]},
+      {"op":"read","by":"bob","in":{"channel":"general"}},
+      {"op":"new","by":"bob","in":{"channel":"general"},"ids":[]}
+    ]
+  }
+]

@@ -1,7 +1,7 @@
 [
   {
     "name": "a person's direct message wakes the agent",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -11,7 +11,7 @@
   },
   {
     "name": "a plain message in a channel wakes nobody",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -21,7 +21,7 @@
   },
   {
     "name": "a mention wakes the agent it names, for that message alone",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -32,7 +32,7 @@
   },
   {
     "name": "a mention wakes an agent that is not in the channel",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -42,7 +42,7 @@
   },
   {
     "name": "one message can wake several agents",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -52,7 +52,7 @@
   },
   {
     "name": "an agent's direct message wakes the other agent, one hop on",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -64,7 +64,7 @@
   },
   {
     "name": "an agent's own message never wakes it, even one that names it",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -77,7 +77,7 @@
   },
   {
     "name": "a direct message that also names the agent calls on it once, as a direct message",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -87,7 +87,7 @@
   },
   {
     "name": "messages that wait together are handed over in one turn",
-    "spec": "7",
+    "spec": "WAKING 7",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -100,7 +100,7 @@
   },
   {
     "name": "a person's message that names nobody known wakes nobody",
-    "spec": "4",
+    "spec": "WAKING 4",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -110,7 +110,7 @@
   },
   {
     "name": "naming an agent in someone else's direct conversation does not reach it",
-    "spec": "3",
+    "spec": "WAKING 3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [

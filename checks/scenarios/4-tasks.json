@@ -1,7 +1,7 @@
 [
   {
     "name": "being given a Task wakes its assignee, there",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -13,7 +13,7 @@
   },
   {
     "name": "a Task nobody has wakes nobody, until someone is given it",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -25,7 +25,7 @@
   },
   {
     "name": "a brief that names another agent wakes that agent too, by its name",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -35,7 +35,7 @@
   },
   {
     "name": "what someone else says in the workroom wakes the assignee, and whom it names",
-    "spec": "6.2",
+    "spec": "WAKING 6.2",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -51,7 +51,7 @@
   },
   {
     "name": "an agent that gives itself a Task is woken for it, beside the turn that made it",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -63,7 +63,7 @@
   },
   {
     "name": "what a Task's own turn does to the Task does not wake its assignee",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -77,7 +77,7 @@
   },
   {
     "name": "asking an agent wakes it, and its answer wakes the assignee",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -95,7 +95,7 @@
   },
   {
     "name": "asking a person wakes nobody, and the answer wakes the assignee at hop 0",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -110,7 +110,7 @@
   },
   {
     "name": "while a Task waits for an agent's answer, what is said there wakes that agent too",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -133,7 +133,7 @@
   },
   {
     "name": "a question that a turn ended without answering is not handed over again at once",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -148,7 +148,7 @@
   },
   {
     "name": "a plain message is not an answer: it wakes the assignee and the Task still waits",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -165,7 +165,7 @@
   },
   {
     "name": "a finished Task's assignee still hears what is said there, and a reopening",
-    "spec": "6.2",
+    "spec": "WAKING 6.2",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -183,7 +183,7 @@
   },
   {
     "name": "a Task that needs another first wakes its assignee once that one is done",
-    "spec": "6.4",
+    "spec": "WAKING 6.4",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -199,7 +199,7 @@
   },
   {
     "name": "a Task that needs two others waits for both",
-    "spec": "6.4",
+    "spec": "WAKING 6.4",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -217,7 +217,7 @@
   },
   {
     "name": "what is said in a Task that is held up reaches its assignee all the same",
-    "spec": "6.4",
+    "spec": "WAKING 6.4",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -230,7 +230,7 @@
   },
   {
     "name": "what was said while an agent was asked is not its business once it has answered",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -252,7 +252,7 @@
   },
   {
     "name": "asking someone else instead lets go of the one asked before",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -272,7 +272,7 @@
   },
   {
     "name": "what the one asked has dealt with does not come again when it is given the Task",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -293,7 +293,7 @@
   },
   {
     "name": "a later message to the one asked comes without the question it left open",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -313,7 +313,7 @@
   },
   {
     "name": "one Task done releases every Task that needed only it, each on its own",
-    "spec": "6.4",
+    "spec": "WAKING 6.4",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -328,7 +328,7 @@
   },
   {
     "name": "assigning a Task to the one who has it changes nothing",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -341,7 +341,7 @@
   },
   {
     "name": "an answer goes to whoever has the Task by then",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -359,7 +359,7 @@
   },
   {
     "name": "a Task handed on takes with it what its last assignee was not yet given",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -373,7 +373,7 @@
   },
   {
     "name": "a Task that waits for an answer is told what else happened to it only once it is answered",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -389,7 +389,7 @@
   },
   {
     "name": "a Task finished before its assignee was told of it wakes nobody",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -400,7 +400,7 @@
   },
   {
     "name": "what the assignee says in its Task from a turn elsewhere wakes nobody",
-    "spec": "6.2",
+    "spec": "WAKING 6.2",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -416,7 +416,7 @@
   },
   {
     "name": "a Task its assignee changes from a turn elsewhere wakes it there",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
     "steps": [
@@ -433,7 +433,7 @@
   },
   {
     "name": "names in a question, an answer or a result call on nobody",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -451,7 +451,7 @@
   },
   {
     "name": "the text a Task is reopened with calls on the others it names",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -465,7 +465,7 @@
   },
   {
     "name": "a Task handed on while its assignee is at work goes on with the new one, who is given it all",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -480,7 +480,7 @@
   },
   {
     "name": "a new assignee that the same message had already named is called by it once",
-    "spec": "6.1",
+    "spec": "WAKING 6.1",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [
@@ -494,7 +494,7 @@
   },
   {
     "name": "asking someone else instead withdraws the first question",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
     "steps": [
@@ -511,7 +511,7 @@
   },
   {
     "name": "a Task finished while it waits asks nothing any more",
-    "spec": "6.3",
+    "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
     "steps": [

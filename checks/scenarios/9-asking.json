@@ -1,0 +1,282 @@
+[
+  {
+    "name": "a question waits for the one asked, who alone can answer",
+    "spec": "TASKS 4",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bob","text":"v1 or v2?","as":"q1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","assignee":"ada","waits":{"for":"bob","kind":"answer","id":"$q1","text":"v1 or v2?"}}},
+      {"op":"waiting_for","by":"bob","tasks":["$k1"]},
+      {"op":"waiting_for","by":"alice","tasks":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v1","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting"}},
+      {"op":"answer","by":"bob","task":"$k1","question":"$q1","text":"v2"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}},
+      {"op":"waiting_for","by":"bob","tasks":[]},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]},
+      {"op":"answer","by":"bob","task":"$k1","question":"$q1","text":"v1","refused":true}
+    ]
+  },
+  {
+    "name": "the assignee cannot be asked in its own Task",
+    "spec": "TASKS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"ada","text":"What now?","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}}
+    ]
+  },
+  {
+    "name": "an answer to a question that was replaced is refused",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?","as":"q1"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Drop v1 altogether?","as":"q2"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"waits":{"id":"$q2","text":"Drop v1 altogether?"}}},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v1","refused":true},
+      {"wakes":[]},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q2","text":"Yes."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a person who withdraws the question sets the assignee going",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]},
+      {"op":"withdraw","by":"alice","task":"$k1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v2","refused":true}
+    ]
+  },
+  {
+    "name": "the assignee can withdraw its own question, which wakes nobody",
+    "spec": "TASKS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?","as":"q1"},
+      {"op":"withdraw","turn":"$t1","task":"$k1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a question stands when the Task changes hands",
+    "spec": "TASKS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","assignee":"bo","waits":{"for":"alice","text":"v1 or v2?"}}},
+      {"op":"answer","by":"alice","task":"$k1","text":"v2"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a Task given to the one that was asked does not wait for its own assignee",
+    "spec": "TASKS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"assignee":"bo"},"not":{"waits":{"for":"bo"}}}
+    ]
+  },
+  {
+    "name": "the owner approves, and the assignee goes on",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"for":"alice","kind":"approval","id":"$q1","text":"May I merge it?"},"decisions":[]}},
+      {"op":"waiting_for","by":"alice","tasks":["$k1"]},
+      {"wakes":[]},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"text":"After lunch."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null,"decisions":[{"approved":true,"by":"alice","asked_by":"ada","request":"May I merge it?","note":"After lunch."}]}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a declined request sets the assignee going too, and stays on record",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I drop the table?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":false,"text":"Not without a copy."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"request","turn":"$t2","task":"$k1","text":"Copied. May I now?","as":"q2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":true},
+      {"op":"finish","by":"alice","task":"$k1","text":"Done."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done","decisions":[{"approved":false,"request":"May I drop the table?","note":"Not without a copy."},{"approved":true,"request":"Copied. May I now?","note":null}]}}
+    ]
+  },
+  {
+    "name": "only the owner decides: no other person, and no agent",
+    "spec": "TASKS 5",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something else.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"decide","by":"bob","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"decide","turn":"$t2","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"decide","turn":"$t1","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"answer","by":"bob","task":"$k1","question":"$q1","text":"Go ahead.","refused":true},
+      {"op":"answer","turn":"$t2","task":"$k1","question":"$q1","text":"Go ahead.","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"for":"alice","id":"$q1"},"decisions":[]}}
+    ]
+  },
+  {
+    "name": "a yes in the workroom approves nothing",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Yes, go ahead.","as":"m1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","decisions":[]}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "a decision on a request that was replaced is refused",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it and drop the table?","as":"q2"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"id":"$q2"},"decisions":[]}},
+      {"wakes":[]},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":false},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","decisions":[{"approved":false}]}}
+    ]
+  },
+  {
+    "name": "a question is not a request: approving it is refused",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Shall I merge it?","as":"q1"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"kind":"answer"},"decisions":[]}}
+    ]
+  },
+  {
+    "name": "withdrawing or ending a Task approves nothing",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"withdraw","by":"alice","task":"$k1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","decisions":[]}},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"request","turn":"$t2","task":"$k1","text":"May I merge it now?","as":"q2"},
+      {"op":"cancel","by":"alice","task":"$k1","text":"No longer wanted."},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"canceled","decisions":[]}}
+    ]
+  },
+  {
+    "name": "an approval counts while a needed Task is open again",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Choose the schema","as":"k0"},
+      {"op":"finish","by":"alice","task":"$k0","text":"v2"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0"],"as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"reopen","by":"alice","task":"$k0","text":"Not v2."},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","decisions":[{"approved":true}]}},
+      {"drain":true},
+      {"op":"finish","by":"alice","task":"$k0","text":"v3"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "questions, answers and decisions survive the server's death",
+    "spec": "TASKS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"crash":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"id":"$q1"}}},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true},
+      {"crash":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","decisions":[{"approved":true}]}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  }
+]

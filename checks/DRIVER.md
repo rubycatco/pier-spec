@@ -12,7 +12,9 @@ node checks/run.mjs -- <command that starts your driver>
 
 The driver reads one JSON object per line on stdin and answers each with one JSON object on one line of stdout, in order. Nothing else may go to stdout; stderr is free. Every answer has `"ok": true`, or `"ok": false` and an `"error"` text.
 
-Each scenario gets a new process and, in the environment variable `STATE_DIR`, a new empty directory. Some scenarios kill the process (`SIGKILL`) between two requests and start it again with the same `STATE_DIR`. Whatever was answered with `"ok": true` before must still hold. Keep everything you need in that directory. The checks never kill it in the middle of a request; SPEC 7 asks for more than they can test.
+When a rule forbids what is asked, the answer is `{"ok": false, "refused": true, "error": "…"}`, and nothing has changed. Set `refused` only for that, never for a fault of the driver or a request it does not know: some scenarios expect a refusal.
+
+Each scenario gets a new process and, in the environment variable `STATE_DIR`, a new empty directory. Some scenarios kill the process (`SIGKILL`) between two requests and start it again with the same `STATE_DIR`. Whatever was answered before must still hold. Keep everything you need in that directory. The checks never kill it in the middle of a request; WAKING 7 asks for more than they can test.
 
 The requests of one scenario come one at a time, the next one after the answer.
 
@@ -26,25 +28,84 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 
 ## Requests
 
+`by` or `turn` says who acts. Where the table shows one of them, the other may stand instead, except for `ask`, `request` and `end`, which are always a turn's, and `new` and `waiting_for`, which are always a person's. What stands in brackets may be left out; everything else is always there.
+
+**Setting up**
+
 | Request | Answer, besides `ok` |
 |---|---|
-| `{"op":"setup","people":["alice"],"agents":["ada","bo"],"channels":{"general":["ada","bo"]}}` Always first, once. People are members of every channel, agents of those that list them. | |
-| `{"op":"send","by":"alice","to":<place>,"text":"…"}` | `id`, `not_woken` |
+| `{"op":"setup","people":["alice"],"agents":["ada","bo"],"channels":{"general":["ada","bo"]}}` Always first, once. The first of the people is the owner. People are members of every channel, agents of those that list them. | |
 | `{"op":"watch","agent":"ada","channel":"general","on":true}` `false` stops it. | |
 | `{"op":"follow","agent":"ada","thread":"<root id>","on":false}` `true` starts again. | |
-| `{"op":"read","turn":"<id>","in":<place>}` The turn reads everything there. | |
-| `{"op":"create_task","by":"alice","title":"…","assignee":"ada","brief":"…","needs":["<task id>"]}` `assignee`, `brief` and `needs` may be left out; everything else in this table is always there. | `id`, `not_woken` |
-| `{"op":"assign","by":"alice","task":"<id>","to":"bo"}` | `not_woken` |
-| `{"op":"ask","turn":"<id>","task":"<id>","of":"bo","text":"…"}` `of` is a person or an agent. | `not_woken` |
-| `{"op":"answer","by":"alice","task":"<id>","text":"…"}` | `not_woken` |
+
+**Conversations**
+
+| Request | Answer, besides `ok` |
+|---|---|
+| `{"op":"send","by":"alice","to":<place>,"text":"…"}` An agent's message goes out as it stands (CONVERSATIONS 5). | `id`, `not_woken` |
+| `{"op":"send","turn":"<id>","to":<place>,"text":"…","check":true}` It goes out unless there is something its turn has not seen. From a person, `check` changes nothing. | the same, or `held` |
+| `{"op":"read","turn":"<id>","in":<place>,["newest":2]}` Reads everything there, or only the last so many entries. A person's read moves how far they have read (CONVERSATIONS 6). | `items` |
+| `{"op":"new","by":"alice","in":<place>}` What is new to that person there. Changes nothing. | `ids` |
+
+**Tasks**
+
+| Request | Answer, besides `ok` |
+|---|---|
+| `{"op":"create_task","by":"alice","title":"…",["assignee":"ada"],["brief":"…"],["needs":["<task id>"]],["from":"<message id>"]}` | `id`, `not_woken` |
+| `{"op":"assign","by":"alice","task":"<id>","to":"bo"}` Also how an agent takes a Task: `to` is itself. | `not_woken` |
+| `{"op":"ask","turn":"<id>","task":"<id>","of":"bo","text":"…"}` `of` is a person or an agent. | `id` of the question, `not_woken` |
+| `{"op":"request","turn":"<id>","task":"<id>","text":"…"}` Requests the owner's approval. | `id` of the request |
+| `{"op":"answer","by":"alice","task":"<id>",["question":"<id>"],"text":"…"}` Without `question`, it is for the one the Task waits for now. | `not_woken` |
+| `{"op":"decide","by":"alice","task":"<id>","request":"<id>","approve":true,["text":"…"]}` `false` declines. `text` is the note. | `not_woken` |
+| `{"op":"withdraw","by":"alice","task":"<id>"}` Takes back what the Task asks. | `not_woken` |
 | `{"op":"finish","turn":"<id>","task":"<id>","text":"…"}` The Task is done. | `not_woken` |
+| `{"op":"cancel","by":"alice","task":"<id>","text":"…"}` | `not_woken` |
 | `{"op":"reopen","by":"alice","task":"<id>","text":"…"}` | `not_woken` |
+| `{"op":"drop_need","by":"alice","task":"<id>","need":"<task id>"}` | `not_woken` |
+| `{"op":"task","by":"alice","task":"<id>"}` How the Task stands. | see below |
+| `{"op":"waiting_for","by":"alice"}` The Tasks that wait for that person. | `tasks`: their ids |
+
+**Turns**
+
+| Request | Answer, besides `ok` |
+|---|---|
 | `{"op":"wakes"}` | `turns` |
 | `{"op":"end","turn":"<id>","ok":true}` The turn ended well; `false`: it failed. | |
 
-Wherever `by` is shown, `turn` may stand instead, and the other way round, except for `ask`, `read` and `end`, which are always a turn's.
-
 `not_woken` lists the handles of the agents the hop limit kept from being woken by this request. An empty list may be left out.
+
+`held` lists what the turn had not seen: the id of each message, and for a report the id of its Task. The answer is `"ok": true` with `held` and without `id`, and nothing has been stored.
+
+## `read` and `new`
+
+`items` lists the entries in the order of the conversation:
+
+```json
+{"ok": true, "items": [
+  {"kind": "message", "id": "m3", "by": "alice", "text": "Is the build green?"},
+  {"kind": "report", "task": "k1", "state": "waiting", "text": "v1 or v2?"},
+  {"kind": "event", "by": "alice", "text": "answered: v2"}
+]}
+```
+
+- A brief, and the text a Task is reopened with, are messages.
+- The `state` of a report is `created`, `waiting`, `done` or `canceled`. Its `text`, like that of an event, has to contain the words that were given with the change: the question, the answer, the request, the note, the result. What else it says is up to you. The event of a Task given to someone names them.
+- A thread nobody has replied to yet has no items.
+- `ids` in the answer to `new` lists messages by id and reports by the id of their Task, those by others at least. Leave out events.
+
+## `task`
+
+```json
+{"ok": true, "state": "waiting", "assignee": "ada", "held_up": false,
+ "waits": {"for": "alice", "kind": "approval", "id": "q2", "text": "May I merge it?"},
+ "result": null,
+ "decisions": [{"approved": false, "by": "alice", "asked_by": "ada", "request": "May I merge it now?", "note": "After the release."}]}
+```
+
+- `state` is `open`, `waiting`, `done` or `canceled`. A finer state of yours counts as `open`.
+- `held_up`: a Task it needs is not done (TASKS 6). Only that, not that it waits.
+- `waits` is `null` unless it waits; its `kind` is `answer` or `approval`. `assignee`, `result` and `note` are `null` when there is none.
+- `decisions` has every approval and refusal in order.
 
 ## `wakes`
 
@@ -60,6 +121,7 @@ Starts every turn that can start now, and answers with them:
 - `in` is the place the turn belongs to. For a direct conversation it names the one who is not the agent.
 - `why` lists the reasons of the calls the turn is given, each once, in any order.
 - `messages` lists the ids of the messages that call on the agent and are given to the turn: only those that `send` answered with. Leave out what else the turn is shown, and texts that came with a change to a Task, such as a brief.
+- The turn has then seen what it was given, briefs and texts of a reopening included (CONVERSATIONS 4).
 - Every turn is reported once. A turn goes on until `end`, also across a restart.
 - If you hand a call into a turn under way, report that turn again, with the same `turn`, the `hop` it has now, and in `why` and `messages` only what is new. If you hold it for the next turn, that is fine too: the checks take both.
 - Take any wait of yours before a failed turn is tried again as over.

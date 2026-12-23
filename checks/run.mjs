@@ -6,37 +6,24 @@
 // DRIVER.md says what the command has to speak. Each scenario gets a process of its own and an empty STATE_DIR.
 
 import { spawn } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const RESPONSE_TIMEOUT_MS = Number(process.env.CHECK_TIMEOUT_MS ?? 15_000);
-const here = dirname(fileURLToPath(import.meta.url));
-
-const args = process.argv.slice(2);
-const split = args.indexOf("--");
-if (split === -1 || split === args.length - 1) {
-  console.error("usage: node checks/run.mjs [--only <text>] [--jobs <n>] [--verbose] -- <driver command> [args]");
-  process.exit(2);
-}
-const options = args.slice(0, split);
-const command = args.slice(split + 1);
-const valueOf = (name) => (options.includes(name) ? options[options.indexOf(name) + 1] : undefined);
-const only = valueOf("--only");
-const jobs = Number(valueOf("--jobs") ?? 4);
-const verbose = options.includes("--verbose");
 
 /** The driver process of one scenario. `crash` kills it without a word and starts it again on the same state. */
-class Driver {
-  constructor(stateDir) {
+export class DriverProcess {
+  constructor(command, stateDir) {
+    this.command = command;
     this.stateDir = stateDir;
     this.stderr = "";
     this.start();
   }
   start() {
-    this.child = spawn(command[0], command.slice(1), { env: { ...process.env, STATE_DIR: this.stateDir }, stdio: ["pipe", "pipe", "pipe"] });
+    this.child = spawn(this.command[0], this.command.slice(1), { env: { ...process.env, STATE_DIR: this.stateDir }, stdio: ["pipe", "pipe", "pipe"] });
     this.waiting = undefined;
     this.exited = new Promise((resolve) => this.child.once("close", resolve));
     this.child.once("error", (error) => this.fail(`the driver did not start: ${error.message}`));
@@ -80,7 +67,7 @@ class Driver {
   }
 }
 
-const sorted = (list) => [...new Set(list ?? [])].sort();
+const sorted = (list) => [...new Set(list ?? [])].toSorted();
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Key order apart: `{"thread":"m1"}`. */
 const place = (value) => (value === undefined ? undefined : Object.entries(value).map(([kind, name]) => `${kind} ${name}`).join());
@@ -127,12 +114,44 @@ function compareTurns(expected, actual, saved) {
   return `expected to be woken:\n${list(expected)}\n    were woken:\n${list(actual)}`;
 }
 
+/** Whether `actual` has everything `want` says. A `text` need only be contained; a list has to have as many entries. */
+function agrees(want, actual, key) {
+  if (key === "text" || key === "result" || key === "note") return want === null ? actual === null || actual === undefined : typeof actual === "string" && actual.includes(want);
+  if (Array.isArray(want)) return Array.isArray(actual) && actual.length === want.length && want.every((each, i) => agrees(each, actual[i]));
+  if (typeof want === "object" && want !== null) return typeof actual === "object" && actual !== null && Object.entries(want).every(([name, each]) => agrees(each, actual[name], name));
+  return want === null ? actual === null || actual === undefined : want === actual;
+}
+
+/**
+ * What a scenario can say of an answer, each with how it is judged: undefined when it holds, or what was wrong.
+ * `shows`: the messages and reports there, all of them and in order, but for reports that a Task was made.
+ * `events`: these are among the events, in this order. `has`: at least these ids.
+ */
+const JUDGED = {
+  held: (want, answer) => (same(sorted(answer.held), sorted(want)) && answer.id === undefined ? undefined : "expected it to be held back for " + JSON.stringify(want)),
+  shows: (want, answer) => (agrees(want, (answer.items ?? []).filter((item) => item.kind !== "event" && !(item.kind === "report" && item.state === "created"))) ? undefined : "expected the messages and reports " + JSON.stringify(want)),
+  events: (want, answer) => {
+    let at = 0;
+    for (const item of answer.items ?? []) if (at < want.length && item.kind === "event" && agrees(want[at], item)) at += 1;
+    return at === want.length ? undefined : "expected an event like " + JSON.stringify(want[at]);
+  },
+  has: (want, answer) => (want.every((id) => (answer.ids ?? []).includes(id)) ? undefined : "expected at least " + JSON.stringify(want)),
+  ids: (want, answer) => (same(sorted(answer.ids), sorted(want)) ? undefined : "expected the ids " + JSON.stringify(want)),
+  tasks: (want, answer) => (same(sorted(answer.tasks), sorted(want)) ? undefined : "expected the Tasks " + JSON.stringify(want)),
+  stands: (want, answer) => (agrees(want, answer) ? undefined : "expected " + JSON.stringify(want)),
+  not: (want, answer) => (agrees(want, answer) ? "expected anything but " + JSON.stringify(want) : undefined),
+};
+
 /** What `given` counts: how often each message was handed to each agent, over the whole scenario. */
 const givenKey = (agent, message) => `${agent} ${message}`;
 
-async function runScenario(scenario) {
+/**
+ * Runs one scenario against the driver that `start` makes: something with `call`, `crash`, `stop` and `stderr`, as
+ * DriverProcess has. Resolves to undefined when it passes, or to the step that failed and why.
+ */
+export async function runScenario(scenario, start) {
   const stateDir = mkdtempSync(join(tmpdir(), "wake-check-"));
-  const driver = new Driver(stateDir);
+  const driver = await start(stateDir);
   const saved = {};
   const given = new Map();
   let at = 0;
@@ -149,7 +168,7 @@ async function runScenario(scenario) {
       at += 1;
       if (step.crash === true) await driver.crash();
       else if (step.wakes !== undefined) {
-        const problem = compareTurns(resolved(step.wakes.map(({ as, ...rest }) => rest), saved).map((want, i) => ({ ...want, as: step.wakes[i].as })), await wakes(), saved);
+        const problem = compareTurns(resolved(step.wakes, saved), await wakes(), saved);
         if (problem !== undefined) throw new Error(problem);
       } else if (step.given !== undefined) {
         const { agent, message, times } = resolved(step.given, saved);
@@ -163,9 +182,19 @@ async function runScenario(scenario) {
           for (const id of new Set(turns.map((turn) => turn.turn))) await driver.call({ op: "end", turn: id, ok: true });
         }
       } else {
-        const { as, not_woken: notWoken, ...request } = step;
+        const { as, not_woken: notWoken, refused, ...rest } = step;
+        const request = Object.fromEntries(Object.entries(rest).filter(([key]) => !(key in JUDGED)));
         const response = await driver.call(resolved(request, saved));
+        if (refused === true) {
+          if (response.ok !== false || response.refused !== true) throw new Error(`"${step.op}" should have been refused, and answered ${JSON.stringify(response)}`);
+          continue;
+        }
         if (response.ok !== true) throw new Error(`"${step.op}" answered ${JSON.stringify(response)}`);
+        if (step.check === true && step.held === undefined && response.held !== undefined) throw new Error(`"send" was held back for ${JSON.stringify(response.held)}`);
+        for (const [key, judge] of Object.entries(JUDGED)) {
+          const problem = step[key] === undefined ? undefined : judge(resolved(step[key], saved), response);
+          if (problem !== undefined) throw new Error(`${problem}, got ${JSON.stringify(response)}`);
+        }
         if (as !== undefined) {
           if (typeof response.id !== "string") throw new Error(`"${step.op}" answered without an id: ${JSON.stringify(response)}`);
           saved[as] = response.id;
@@ -184,34 +213,51 @@ async function runScenario(scenario) {
   }
 }
 
-const files = readdirSync(join(here, "scenarios")).filter((name) => name.endsWith(".json")).sort();
-const scenarios = files
-  .flatMap((file) => JSON.parse(readFileSync(join(here, "scenarios", file), "utf8")).map((scenario) => ({ file, ...scenario })))
-  .filter((scenario) => only === undefined || `${scenario.file} ${scenario.name}`.includes(only));
-
-const results = new Array(scenarios.length);
-let next = 0;
-await Promise.all(
-  Array.from({ length: Math.max(1, Math.min(jobs, scenarios.length)) }, async () => {
-    while (next < scenarios.length) {
-      const mine = next++;
-      results[mine] = await runScenario(scenarios[mine]);
-    }
-  }),
-);
-
-let failed = 0;
-scenarios.forEach((scenario, i) => {
-  const failure = results[i];
-  if (failure === undefined) {
-    if (verbose) console.log(`ok    ${scenario.name}`);
-    return;
+async function main(args) {
+  const split = args.indexOf("--");
+  if (split === -1 || split === args.length - 1) {
+    console.error("usage: node checks/run.mjs [--only <text>] [--jobs <n>] [--verbose] -- <driver command> [args]");
+    return 2;
   }
-  failed += 1;
-  console.log(`FAIL  ${scenario.name}  (SPEC ${scenario.spec}, ${scenario.file})`);
-  console.log(`    step ${failure.at}: ${JSON.stringify(failure.step)}`);
-  console.log(`    ${failure.why}`);
-  if (failure.stderr.trim() !== "") console.log(`    stderr: ${failure.stderr.trim().split("\n").slice(-6).join("\n            ")}`);
-});
-console.log(`${scenarios.length - failed} of ${scenarios.length} scenarios pass`);
-process.exit(failed === 0 ? 0 : 1);
+  const options = args.slice(0, split);
+  const command = args.slice(split + 1);
+  const valueOf = (name) => (options.includes(name) ? options[options.indexOf(name) + 1] : undefined);
+  const only = valueOf("--only");
+  const jobs = Number(valueOf("--jobs") ?? 4);
+  const verbose = options.includes("--verbose");
+
+  const here = dirname(fileURLToPath(import.meta.url));
+  const files = readdirSync(join(here, "scenarios")).filter((name) => name.endsWith(".json")).toSorted();
+  const scenarios = files
+    .flatMap((file) => JSON.parse(readFileSync(join(here, "scenarios", file), "utf8")).map((scenario) => ({ file, ...scenario })))
+    .filter((scenario) => only === undefined || `${scenario.file} ${scenario.spec} ${scenario.name}`.includes(only));
+
+  let failed = 0;
+  function tell(scenario, failure) {
+    if (failure === undefined) {
+      if (verbose) console.log(`ok    ${scenario.name}`);
+      return;
+    }
+    failed += 1;
+    console.log(`FAIL  ${scenario.name}  (${scenario.spec}, ${scenario.file})`);
+    console.log(`    step ${failure.at}: ${JSON.stringify(failure.step)}`);
+    console.log(`    ${failure.why}`);
+    if (failure.stderr.trim() !== "") console.log(`    stderr: ${failure.stderr.trim().split("\n").slice(-6).join("\n            ")}`);
+  }
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(jobs, scenarios.length)) }, async () => {
+      while (next < scenarios.length) {
+        const scenario = scenarios[next++];
+        tell(scenario, await runScenario(scenario, (stateDir) => new DriverProcess(command, stateDir)));
+      }
+    }),
+  );
+  console.log(`${scenarios.length - failed} of ${scenarios.length} scenarios pass`);
+  return failed === 0 ? 0 : 1;
+}
+
+// Run by itself, not imported.
+if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  process.exit(await main(process.argv.slice(2)));
+}

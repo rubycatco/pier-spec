@@ -1,0 +1,176 @@
+[
+  {
+    "name": "a Task starts open, is done, and reopening brings back its assignee",
+    "spec": "TASKS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada","waits":null,"held_up":false}},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"The importer reads both."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done","assignee":"ada","result":"The importer reads both."}},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"reopen","by":"alice","task":"$k1","text":"It fails on empty files."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada"}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a change that does not fit the state is refused",
+    "spec": "TASKS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"reopen","by":"alice","task":"$k1","text":"Again.","refused":true},
+      {"op":"answer","by":"alice","task":"$k1","text":"Yes.","refused":true},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Is that all?","refused":true},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I ship it?","refused":true},
+      {"op":"answer","by":"alice","task":"$k1","text":"Yes.","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done","waits":null}}
+    ]
+  },
+  {
+    "name": "a Task that ends takes its question with it, and reopening does not bring it back",
+    "spec": "TASKS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"waiting_for","by":"alice","tasks":["$k1"]},
+      {"op":"cancel","by":"alice","task":"$k1","text":"We drop it."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"canceled","waits":null,"result":"We drop it."}},
+      {"op":"waiting_for","by":"alice","tasks":[]},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v2","refused":true},
+      {"op":"reopen","by":"alice","task":"$k1","text":"We do it after all."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada","waits":null}},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v2","refused":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "an agent leaves someone else's Task alone",
+    "spec": "TASKS 3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Have a look around.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"assign","turn":"$t2","task":"$k1","to":"bo","refused":true},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"Done.","refused":true},
+      {"op":"cancel","turn":"$t2","task":"$k1","text":"No.","refused":true},
+      {"op":"ask","turn":"$t2","task":"$k1","of":"alice","text":"Why?","refused":true},
+      {"op":"request","turn":"$t2","task":"$k1","text":"May I?","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada"}},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"reopen","turn":"$t2","task":"$k1","text":"Again.","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done"}}
+    ]
+  },
+  {
+    "name": "an agent can take a Task nobody has, and the next one is too late",
+    "spec": "TASKS 3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Tidy the docs","as":"k1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo T1 is free","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"assign","turn":"$t1","task":"$k1","to":"ada"},
+      {"op":"assign","turn":"$t2","task":"$k1","to":"bo","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"assignee":"ada"}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "an agent can hand its Task on, and then it is no longer its own",
+    "spec": "TASKS 3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"assign","turn":"$t1","task":"$k1","to":"bo"},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done.","refused":true},
+      {"op":"assign","turn":"$t1","task":"$k1","to":"ada","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"bo"}}
+    ]
+  },
+  {
+    "name": "a Task that needs a canceled one is held up until that is done after all",
+    "spec": "TASKS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Choose the schema","as":"k0"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0"],"as":"k1"},
+      {"wakes":[]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","held_up":true}},
+      {"op":"cancel","by":"alice","task":"$k0","text":"No longer wanted."},
+      {"wakes":[]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"held_up":true}},
+      {"op":"reopen","by":"alice","task":"$k0","text":"Needed after all."},
+      {"wakes":[]},
+      {"op":"finish","by":"alice","task":"$k0","text":"v2"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"held_up":false}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "dropping the last need hands over the Task",
+    "spec": "TASKS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Choose the schema","as":"k0"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0"],"as":"k1"},
+      {"op":"cancel","by":"alice","task":"$k0","text":"No longer wanted."},
+      {"wakes":[]},
+      {"op":"drop_need","by":"alice","task":"$k1","need":"$k0"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"held_up":false}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "dropping one need of two leaves the Task held up",
+    "spec": "TASKS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","as":"k0"},
+      {"op":"create_task","by":"alice","title":"Two","as":"k2"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0","$k2"],"as":"k1"},
+      {"op":"drop_need","by":"alice","task":"$k1","need":"$k0"},
+      {"wakes":[]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"held_up":true}},
+      {"op":"finish","by":"alice","task":"$k2","text":"Done."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a needed Task that is reopened before the other was begun holds it up again",
+    "spec": "TASKS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Choose the schema","as":"k0"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0"],"as":"k1"},
+      {"op":"finish","by":"alice","task":"$k0","text":"v2"},
+      {"op":"reopen","by":"alice","task":"$k0","text":"Not v2."},
+      {"wakes":[]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"held_up":true}},
+      {"op":"finish","by":"alice","task":"$k0","text":"v3"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  }
+]

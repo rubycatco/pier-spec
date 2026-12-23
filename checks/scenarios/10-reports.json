@@ -1,0 +1,205 @@
+[
+  {
+    "name": "a Task made from a message in a channel reports in the thread under it",
+    "spec": "TASKS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails on empty files.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","from":"$m1","as":"k1"},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[]},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip them or fail?"},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[{"kind":"report","task":"$k1","state":"waiting","text":"Skip them or fail?"}]},
+      {"op":"answer","by":"alice","task":"$k1","text":"Skip."},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Empty files are skipped."},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[{"kind":"report","task":"$k1","state":"waiting","text":"Skip them or fail?"},{"kind":"report","task":"$k1","state":"done","text":"Empty files are skipped."}]},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"kind":"message","by":"alice","text":"The importer fails","id":"$m1"}]}
+    ]
+  },
+  {
+    "name": "a Task made from a reply reports in the same thread, and one from a workroom there",
+    "spec": "TASKS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Someone should fix this.","as":"m2"},
+      {"op":"create_task","by":"alice","title":"Fix this","from":"$m2","as":"k1"},
+      {"op":"cancel","by":"alice","task":"$k1","text":"Not needed."},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[{"kind":"message","by":"alice","text":"Someone should","id":"$m2"},{"kind":"report","task":"$k1","state":"canceled","text":"Not needed."}]},
+      {"op":"create_task","by":"alice","title":"Tidy up","as":"k2"},
+      {"op":"send","by":"alice","to":{"task":"$k2"},"text":"The attic too.","as":"m3"},
+      {"op":"create_task","by":"alice","title":"Tidy the attic","from":"$m3","as":"k3"},
+      {"op":"finish","by":"alice","task":"$k3","text":"It is empty."},
+      {"op":"read","by":"alice","in":{"task":"$k2"},"shows":[{"kind":"message","by":"alice","text":"The attic too.","id":"$m3"},{"kind":"report","task":"$k3","state":"done","text":"It is empty."}]}
+    ]
+  },
+  {
+    "name": "what a Task asks an agent stays in the Task",
+    "spec": "TASKS 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","from":"$m1","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","question":"$q1","text":"v2"},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[]}
+    ]
+  },
+  {
+    "name": "a report wakes nobody, not even who follows the thread or is named in it",
+    "spec": "TASKS 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada the importer fails.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"create_task","by":"alice","title":"Fix the importer","from":"$m1","as":"k1"},
+      {"wakes":[]},
+      {"op":"finish","by":"alice","task":"$k1","text":"Fixed, thanks to @bo and @ada."},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Good.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "a report in a direct conversation does not wake the agent there",
+    "spec": "TASKS 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"create_task","by":"alice","title":"Look into it","from":"$m0","as":"k1"},
+      {"op":"finish","by":"alice","task":"$k1","text":"Nothing there."},
+      {"wakes":[]},
+      {"op":"read","by":"alice","in":{"direct":"ada"},"shows":[{"kind":"message","by":"alice","text":"Something long.","id":"$m0"},{"kind":"report","task":"$k1","state":"done","text":"Nothing there."}]}
+    ]
+  },
+  {
+    "name": "a report in another Task's workroom does not wake its assignee",
+    "spec": "TASKS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"And the exporter?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"create_task","by":"alice","title":"Fix the exporter","from":"$m1","as":"k2"},
+      {"op":"finish","by":"alice","task":"$k2","text":"It was fine."},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a Task made from a direct message is seen by those two alone",
+    "spec": "CONVERSATIONS 3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Between us: the budget.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"create_task","by":"alice","title":"Check the budget","assignee":"ada","from":"$m1","brief":"Ask @bo nothing.","as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Have a look around.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"},{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"read","turn":"$t3","in":{"task":"$k1"},"refused":true},
+      {"op":"send","turn":"$t3","to":{"task":"$k1"},"text":"Hello?","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open"}},
+      {"op":"task","turn":"$t3","task":"$k1","refused":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo","refused":true},
+      {"op":"ask","turn":"$t2","task":"$k1","of":"bo","text":"How much?","refused":true},
+      {"op":"create_task","turn":"$t3","title":"Follow up","assignee":"bo","needs":["$k1"],"refused":true},
+      {"op":"create_task","turn":"$t3","title":"Follow up","assignee":"bo","from":"$m1","refused":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"@bo must not know.","as":"m3"},
+      {"op":"read","turn":"$t2","in":{"task":"$k1"}},
+      {"op":"end","turn":"$t2","ok":true},
+      {"drain":true},
+      {"given":{"agent":"bo","message":"$m3","times":0}}
+    ]
+  },
+  {
+    "name": "the workroom has the whole story, in order",
+    "spec": "TASKS 8",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","brief":"It fails on empty files.","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip them or fail?","as":"q1"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Let me think."},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"Skip them."},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q2"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":false,"text":"Tests first."},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"finish","by":"alice","task":"$k1","text":"Merged with tests."},
+      {"op":"reopen","by":"alice","task":"$k1","text":"It fails on folders."},
+      {"op":"read","by":"alice","in":{"task":"$k1"},"shows":[{"kind":"message","by":"alice","text":"It fails on empty files."},{"kind":"message","by":"alice","text":"Let me think."},{"kind":"message","by":"alice","text":"It fails on folders."}],"events":[{"kind":"event","by":"ada","text":"Skip them or fail?"},{"kind":"event","by":"alice","text":"Skip them."},{"kind":"event","by":"ada","text":"May I merge it?"},{"kind":"event","by":"alice","text":"Tests first."},{"kind":"event","by":"alice","text":"bo"},{"kind":"event","by":"alice","text":"Merged with tests."}]}
+    ]
+  },
+  {
+    "name": "a report of an end holds an agent back, the word that a Task was made does not",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"read","turn":"$t1","in":{"channel":"general"}},
+      {"op":"create_task","by":"alice","title":"Fix the importer","from":"$m1","as":"k1"},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"I can look at it.","as":"m2","check":true},
+      {"op":"finish","by":"alice","task":"$k1","text":"Fixed."},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"I am on it.","check":true,"held":["$k1"]},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"Thanks.","as":"m3","check":true}
+    ]
+  },
+  {
+    "name": "a report is new to a person until they read it",
+    "spec": "CONVERSATIONS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Something else","assignee":"ada","as":"k9"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k9"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","from":"$m1","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"read","by":"alice","in":{"thread":"$m1"}},
+      {"op":"new","by":"alice","in":{"thread":"$m1"},"ids":[]},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"Fixed."},
+      {"op":"new","by":"alice","in":{"thread":"$m1"},"ids":["$k1"]},
+      {"op":"read","by":"alice","in":{"thread":"$m1"}},
+      {"op":"new","by":"alice","in":{"thread":"$m1"},"ids":[]}
+    ]
+  },
+  {
+    "name": "an answer counts while a needed Task is open again",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Choose the schema","as":"k0"},
+      {"op":"finish","by":"alice","task":"$k0","text":"v2"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0"],"as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip empty files?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"reopen","by":"alice","task":"$k0","text":"Not v2."},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"Yes."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}},
+      {"drain":true},
+      {"op":"finish","by":"alice","task":"$k0","text":"v3"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  }
+]
