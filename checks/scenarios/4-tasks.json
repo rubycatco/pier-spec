@@ -229,6 +229,37 @@
     ]
   },
   {
+    "name": "assigning a Task to the one who has it changes nothing",
+    "spec": "6.1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"ada"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "an answer goes to whoever has the Task by then",
+    "spec": "6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[]},
+      {"op":"answer","by":"alice","task":"$k1","text":"v2."},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "a Task handed on takes with it what its last assignee was not yet given",
     "spec": "6.1",
     "agents": ["ada","bo"],

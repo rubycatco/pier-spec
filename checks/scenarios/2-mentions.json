@@ -95,6 +95,28 @@
     ]
   },
   {
+    "name": "a backtick after a backslash opens no code",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The mark \\` is a backtick. @ada, what is \\` for?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "a run of more than 32 characters names nobody",
+    "spec": "4",
+    "agents": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+    "channels": {"general":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa look"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa look","as":"m2"},
+      {"wakes":[{"agent":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
     "name": "prose beside code still counts",
     "spec": "4",
     "agents": ["ada","bo"],

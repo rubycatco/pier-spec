@@ -52,14 +52,14 @@ A mention is `@` followed by the handle of someone who exists. A handle is 1 to 
 
 - Case does not matter: `@ADA` mentions `ada`.
 - The `@` MUST NOT come right after an ASCII letter, a digit, or one of `_ . - @`. So `someone@ada` and `@@ada` mention nobody. Anything else may stand before it, such as a bracket, a quotation mark, an asterisk or a Chinese character.
-- The handle runs as far as its characters go. `@adam` and `@ada_x` do not mention `ada`, and `@ada-2` mentions only `ada-2`.
+- The handle runs as far as its characters go. `@adam` and `@ada_x` do not mention `ada`, and `@ada-2` mentions only `ada-2`. When they run on past 32, it is no mention.
 - The characters around it are taken as written, Markdown's own marks included: `*@ada*` mentions `ada`, `_@ada_` mentions nobody.
 - A handle nobody has is plain text.
 
 Messages are Markdown. An `@` counts only in **prose**. It does not count in code or in a quote:
 
-- **Inline code**: between a run of backticks and the next run of the same length.
-- **Fenced code**: from a line that begins with three or more backticks or tildes (after at most three spaces) to a line with at least as many of the same, or to the end of the message when no such line comes.
+- **Inline code**: between a run of backticks and the next run of the same length. A backtick after a backslash is a plain character and opens nothing.
+- **Fenced code**: from a line that begins with three or more backticks or tildes (after at most three spaces) to a line with at least as many of the same and nothing else, or to the end of the message when no such line comes.
 - **Indented code**: lines indented by four spaces or more after a blank line, or at the start of the message. Inside a list, count from where the item's text begins.
 - **Block quotes**: a line beginning with `>` (after at most three spaces), also inside a list item. Plain lines right after a quoted line of text still belong to the quote, even without a `>`, as Markdown renders them; a blank line ends it. A `>` in the middle of a line is no quote.
 
@@ -105,10 +105,10 @@ These call on the assignee, with the reason `task`:
 
 - the Task is created with it as the assignee, or later assigned to it;
 - the Task is reopened;
-- a question it asked in the Task is answered (6.3);
+- a question asked in the Task is answered, even one a former assignee asked (6.3);
 - the last Task it needed is done (6.4).
 
-The turn belongs to the Task's workroom.
+The turn belongs to the Task's workroom. Assigning a Task to the one who has it already changes nothing and calls on nobody.
 
 A Task may be created with a **brief**, a first text for its workroom. For the assignee, the brief belongs to the creation: the two are one call. The same goes for the text given when a Task is reopened. Any other agent the text mentions is called on as usual, with `mention`.
 
@@ -152,7 +152,7 @@ While a Task is held up, `task` calls are kept and not handed over. They are, to
 - one for the workroom of each Task it is the assignee of, and
 - one for everything else, workrooms of Tasks it is not the assignee of included.
 
-Turns in different seats run side by side. When several conversations wait for the same seat, the one whose oldest call has waited longest goes first.
+Turns in different seats run side by side. When several conversations wait for the same seat, the one whose oldest call has waited longest goes first. One exception is yours to make: while the agent's session from its last turn is still open and more waits in that conversation, it MAY go on there first.
 
 **While a turn is under way**, a new call in the same conversation waits for it to end, or is handed into it. A person's message SHOULD be handed in, so that people can correct an agent at work; which you do is yours to decide. Calls for the same seat from other conversations wait.
 
