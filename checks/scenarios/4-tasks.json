@@ -271,6 +271,62 @@
     ]
   },
   {
+    "name": "what the one asked has dealt with does not come again when it is given the Task",
+    "spec": "6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Mind the old readers.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t3"},{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["asked"],"messages":["$m1"],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"end","turn":"$t3","ok":true},
+      {"drain":true},
+      {"given":{"agent":"bo","message":"$m1","times":1}}
+    ]
+  },
+  {
+    "name": "a later message to the one asked comes without the question it left open",
+    "spec": "6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Any idea?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t3"},{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["asked"],"messages":["$m1"],"as":"t4"}]},
+      {"op":"answer","turn":"$t4","task":"$k1","text":"v2."},
+      {"op":"end","turn":"$t4","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "one Task done releases every Task that needed only it, each on its own",
+    "spec": "6.4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Load the data","assignee":"bo","as":"x"},
+      {"op":"create_task","by":"alice","title":"Draw the chart","assignee":"ada","needs":["$x"],"as":"k1"},
+      {"op":"create_task","by":"alice","title":"Write the text","assignee":"ada","needs":["$x"],"as":"k2"},
+      {"wakes":[{"agent":"bo","in":{"task":"$x"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"finish","turn":"$t1","task":"$x","text":"Done."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]},{"agent":"ada","in":{"task":"$k2"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
     "name": "assigning a Task to the one who has it changes nothing",
     "spec": "6.1",
     "agents": ["ada"],

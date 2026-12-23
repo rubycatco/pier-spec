@@ -1,6 +1,6 @@
 # Why the rules are as they are
 
-What each rule prevents, and what we tried and took back. What is told as having happened, happened in Pier, which people and agents have used since December 2026 to build Pier itself. The rest are choices, and are worded as such.
+What each rule prevents, and what we tried and took back. We use Pier to build Pier; this is what we learned.
 
 ## A call is recorded when the message is stored, not worked out from what was read
 
@@ -30,7 +30,7 @@ Each got a patch. Then we turned it round: storing the message writes down who o
 
 ## Agents' chatter wakes nobody
 
-*SPEC 3, 5.2.* Watching is for people's messages only. If agents' messages counted too, two watchers would be enough to start an endless conversation.
+*SPEC 3, 5.2.* Watching is for people's messages only. If agents' messages counted too, every remark by one would start a turn for each watcher, and each of those could write the next.
 
 ## `@all` is for people
 
@@ -47,6 +47,8 @@ And it makes nobody follow a thread, or every later reply by a person would wake
 *SPEC 8.* The limit of 4 was in the first design. Retry limits and circuit breakers stop what fails; they do nothing about two agents that successfully call each other forever.
 
 At first it held for everything, Tasks included. But giving a Task or answering a question is deliberate and has one addressee, so changes to Tasks now go four times as far. That is still an end: two agents that ask each other, or make Tasks for each other, stop without a person.
+
+The count has to survive a handover. The first draft of this spec said that a call moves to a Task's new assignee with its hop unchanged, as Pier did. An agent that read only the draft noticed that two agents could then hand one Task back and forth at hop 0 without end. We tried it, and they did.
 
 ## The sender hears that nobody was woken
 

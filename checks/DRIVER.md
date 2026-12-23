@@ -12,7 +12,7 @@ node checks/run.mjs -- <command that starts your driver>
 
 The driver reads one JSON object per line on stdin and answers each with one JSON object on one line of stdout, in order. Nothing else may go to stdout; stderr is free. Every answer has `"ok": true`, or `"ok": false` and an `"error"` text.
 
-Each scenario gets a new process and, in the environment variable `STATE_DIR`, a new empty directory. Some scenarios kill the process (`SIGKILL`) between two requests and start it again with the same `STATE_DIR`. Whatever was answered with `"ok": true` before must still hold. Keep everything you need in that directory.
+Each scenario gets a new process and, in the environment variable `STATE_DIR`, a new empty directory. Some scenarios kill the process (`SIGKILL`) between two requests and start it again with the same `STATE_DIR`. Whatever was answered with `"ok": true` before must still hold. Keep everything you need in that directory. The checks never kill it in the middle of a request; SPEC 7 asks for more than they can test.
 
 The requests of one scenario come one at a time, the next one after the answer.
 
@@ -61,5 +61,5 @@ Starts every turn that can start now, and answers with them:
 - `why` lists the reasons of the calls the turn is given, each once, in any order.
 - `messages` lists the ids of the messages that call on the agent and are given to the turn: only those that `send` answered with. Leave out what else the turn is shown, and texts that came with a change to a Task, such as a brief.
 - Every turn is reported once. A turn goes on until `end`, also across a restart.
-- If you hand a call into a turn under way, report that turn again, with the same `turn` and only what is new. If you hold it for the next turn, that is fine too: the checks take both.
+- If you hand a call into a turn under way, report that turn again, with the same `turn`, the `hop` it has now, and in `why` and `messages` only what is new. If you hold it for the next turn, that is fine too: the checks take both.
 - Take any wait of yours before a failed turn is tried again as over.

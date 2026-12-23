@@ -117,6 +117,16 @@
     ]
   },
   {
+    "name": "the address of a link is looked at like any other text",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The post: https://example.org/@ada","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
     "name": "prose beside code still counts",
     "spec": "4",
     "agents": ["ada","bo"],

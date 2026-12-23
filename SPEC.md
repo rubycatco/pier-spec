@@ -8,34 +8,36 @@ MUST, SHOULD and MAY are meant as in RFC 2119. "Yours to decide" marks a choice 
 
 ## 1. The idea
 
-Every message or change **calls on** certain agents, decided once, by fixed rules, when it is stored. An agent called on is owed a turn. That stays so until a turn has dealt with it, whatever else happens meanwhile. Nothing is worked out from what an agent has read.
+Every message or change **calls on** certain agents, decided once, by fixed rules, when it is stored. An agent called on is owed a turn until one has dealt with the call (7), or until the call is withdrawn or passed on to someone else (5, 6). That the agent has read the message changes nothing.
 
 ## 2. Words
 
 - **Person**, **agent**: whoever can write. Each has a **handle** (section 4), unique across both, whatever the case of its letters.
-- **Channel**: a conversation with members. Every agent can read every channel, member or not.
+- **Channel**: a conversation with members.
 - **Thread**: the replies under one message of a channel. That message, the **root**, belongs to the channel. A thread has no threads of its own.
 - **Direct conversation**: between exactly two, person or agent. Nobody else can read it.
-- **Task**: a piece of work with a title, at most one **assignee** (a person or an agent), and a conversation of its own, its **workroom**. Every agent can read it. A Task is *open*, *waiting* (for an answer) or *done*.
+- **Task**: a piece of work with a title, at most one **assignee** (a person or an agent), and a conversation of its own, its **workroom**. A Task is *open*, *waiting* (for an answer) or *done*.
 - **Message**: text that someone sent to a conversation.
 - **Change**: something done to a Task: creating it, assigning it, asking, answering, finishing, reopening.
 - **Turn**: one stretch of an agent's work. It belongs to one conversation, begins when the system starts it, and ends well or fails.
 - **Hop**: how many times agents woke agents between a person's words and this (section 8).
 
+This part has no private channels or Tasks: every agent can read them all, member or not. If yours can be private, the rule in 3 is enough: a message calls only on agents that can read it.
+
 Everything a message or change calls for MUST be recorded together with it: once a sender is told it was accepted, the calls are safe too.
 
 ## 3. Whom a message calls on
 
-A message or change calls on an agent for the **first** reason in this table that applies to it, and for that one alone. One message never calls on the same agent twice.
+A message or change calls on an agent for the **first** reason in this table that applies to it, and for that one alone. One message never calls on the same agent twice. A change that releases several Tasks (6.4) makes a call for each.
 
 | Reason | Applies to an agent when |
 |---|---|
 | `question` | a Task asks it something (6.3) |
-| `task` | something happened to a Task it is the assignee of (6.1, 6.3, 6.4) |
+| `task` | one of the changes listed in 6.1 happened to a Task it is the assignee of |
 | `workroom` | someone else wrote in the workroom of a Task it is the assignee of (6.2) |
-| `asked` | someone else wrote in the workroom of a Task that is waiting for its answer (6.3) |
 | `direct` | someone else wrote in a direct conversation it is one of the two in |
 | `mention` | a message by someone else mentions it (4), or is a person's `@all` that reaches it (5.1) |
+| `asked` | someone else wrote in the workroom of a Task that is waiting for its answer (6.3) |
 | `watched` | a person wrote a new message in a channel it watches (5.2) |
 | `followed` | a person replied in a thread it follows (5.3) |
 
@@ -63,13 +65,13 @@ Messages are Markdown. An `@` counts only in **prose**. It does not count in cod
 - **Indented code**: lines indented by four spaces or more after a blank line, or at the start of the message. Inside a list, count from where the item's text begins.
 - **Block quotes**: a line beginning with `>` (after at most three spaces), also inside a list item. Plain lines right after a quoted line of text still belong to the quote, even without a `>`, as Markdown renders them; a blank line ends it. A `>` in the middle of a line is no quote.
 
-Bold, italics, lists, headings and quotation marks are prose. If you have a CommonMark parser, use it: what it renders as code or quote is code or quote.
+Bold, italics, lists, headings and quotation marks are prose. If you have a CommonMark parser, let it find the code and the quotes, and look for mentions in all the rest as it was written. The address of a link is no exception: `https://example.org/@ada` mentions `ada`.
 
 ## 5. Paying attention
 
 ### 5.1 `@all`
 
-`@all`, written where a mention would count, by a **person**, in a channel or in a thread of one, mentions every agent that is a member of that channel, the thread's channel included.
+A **person** can mention every agent that is a member of a channel at once, by writing `@all` in the channel or in one of its threads. It counts where a mention would count (4).
 
 An agent's `@all` is plain text, and so is anyone's in a direct conversation or a workroom. No one can have the handle `all`.
 
@@ -112,9 +114,11 @@ The turn belongs to the Task's workroom. Assigning a Task to the one who has it 
 
 A Task may be created with a **brief**, a first text for its workroom. For the assignee, the brief belongs to the creation: the two are one call. The same goes for the text given when a Task is reopened. Any other agent the text mentions is called on as usual, with `mention`.
 
-A change also calls on the assignee when the assignee made it itself, in a turn elsewhere: a Task it gives itself starts a turn in the Task, beside the one that made it. A change the assignee makes in a turn **of the Task's own**, that is, its turn in the Task's workroom, does not. What anyone else changes always calls on it, also an answer given from a turn in the same workroom.
+There is one exception: a change the assignee makes itself, in its own turn in that workroom, does not call on it. That turn knows already. Made in a turn elsewhere, it does: a Task an agent gives itself starts a turn in the Task, beside the one that made it. And what someone else changes always does, also when they work in the same workroom.
 
-When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, reason and hop unchanged. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that had called on the new one already, by naming it, is not passed on to it a second time.
+When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, for the same reason. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that has called on the new one before, for whatever reason, is not passed on to it.
+
+A call that no turn was given yet keeps its hop (8). One that a turn was given gets at least the hop of the change that hands the Task on. Without this, two agents could hand a Task to each other forever.
 
 When a Task is done, the `task` calls not yet dealt with are withdrawn.
 
@@ -133,37 +137,39 @@ The assignee can ask one person or one other agent a question in the Task. The T
 - The texts of a question, an answer and a finish are not messages: they call on nobody by the names in them.
 - An ordinary message in the workroom, also by the one asked, is not an answer. The Task goes on waiting.
 - While the Task waits, the assignee can ask again, ask someone else, go on without an answer or finish the Task. The question that was open is then withdrawn.
-- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`. Once the Task no longer waits for that agent, however that came about, those of its `asked` calls that are not dealt with are withdrawn.
+- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`. Once the Task no longer waits for that agent, however that came about, the `asked` calls it has not been given yet are withdrawn.
 
-A question is owed until it is answered. But it is handed over only once: a turn that was given it and ended well without answering does not get it again at once. Reminding the agent later is a good idea, and yours to decide.
+A question is owed until it is answered. But it is handed over only once: a turn that was given it and ended well without answering does not get it again at once, and a later call in that workroom comes without it. Reminding the agent later is a good idea, and yours to decide.
 
 ### 6.4 Being held up
 
 A Task can need other Tasks to be done first. It is **held up** while one of them is not done, and also while it is waiting for an answer.
 
-While a Task is held up, `task` calls are kept and not handed over. They are, together, as soon as nothing holds it up. The last needed Task being done is itself such a call, with a hop like any change: whoever finished that Task caused it. `question`, `workroom`, `asked` and `mention` calls are not kept back.
+While a Task is held up, `task` calls are kept and not handed over. They are, together, as soon as nothing holds it up. The last needed Task being done is itself such a call, one for each Task it releases, with a hop like any change: whoever finished that Task caused it. `question`, `workroom`, `asked` and `mention` calls are not kept back.
 
 ## 7. Turns
 
-**Where.** A turn belongs to the conversation where the agent was called: a channel, a thread, a direct conversation or a workroom. It is given everything there that calls on the agent and has not been dealt with.
+**Where.** A turn belongs to the conversation where the agent was called: a channel, a thread, a direct conversation or a workroom. It is given everything there that calls on the agent, is not kept back (6.4) and has not been dealt with.
 
 **How many.** An agent has several **seats**, and each holds one turn at a time:
 
 - one for the workroom of each Task it is the assignee of, and
 - one for everything else, workrooms of Tasks it is not the assignee of included.
 
-Turns in different seats run side by side. When several conversations wait for the same seat, the one whose oldest call has waited longest goes first. One exception is yours to make: while the agent's session from its last turn is still open and more waits in that conversation, it MAY go on there first.
+Turns in different seats run side by side. This division is Pier's choice; the checks expect it.
+
+When several conversations wait for the same seat, the one whose oldest call has waited longest goes first. One exception is yours to make: while the agent's session from its last turn is still open and more waits in that conversation, it MAY go on there first, as long as the others get their turn in the end.
 
 **While a turn is under way**, a new call in the same conversation waits for it to end, or is handed into it. A person's message SHOULD be handed in, so that people can correct an agent at work; which you do is yours to decide. Calls for the same seat from other conversations wait.
 
-**When a call is dealt with.** A turn that ends **well** has dealt with every call it was given. A turn that **fails** has dealt with none: the same calls are given to a new turn, after a wait of your choosing. Giving up after several failures in a row is yours to decide, as long as people are told.
+**When a call is dealt with.** A turn that ends **well** has dealt with every call it was given. A turn that **fails** has dealt with none: those that still stand, that is, are neither withdrawn nor passed on, are given to a new turn, after a wait of your choosing. What it had answered or replied to before it failed is a case of its own (10). Giving up after several failures in a row is yours to decide, as long as people are told.
 
 A call that waits for a seat is also dealt with when the turn now in that seat, though it belongs elsewhere, has read the message and then **replies where it was called**:
 
 - in the same direct conversation, thread or workroom, or
 - for a message in a channel, in the thread under that message.
 
-A reply from another seat does not count: the turn to come knows nothing of it. A new message in the channel itself answers nothing. Nor does **reading**: an agent that has merely seen a message in passing is still woken for it.
+Such a reply deals with every call there whose message the turn had read, and with none that came later. It never answers a question (6.3). A reply from another seat does not count: the turn to come knows nothing of it. A new message in the channel itself answers nothing. Nor does **reading**: an agent that has merely seen a message in passing is still woken for it.
 
 **Exactly once.** No call may be lost, and none may be given to two turns, but for failed turns and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
 
@@ -171,12 +177,14 @@ A reply from another seat does not count: the turn to come knows nothing of it. 
 - turns that were under way are still under way, and are not started a second time. Agents may well outlive the system: a turn can act and end after the restart;
 - what was dealt with stays dealt with.
 
+A turn has begun once the system has recorded that it has. If the system dies before the agent got hold of that turn, it sends the same turn again, under the same id, and whoever runs the agent ignores an id it has already. What a turn did outside the system is not covered by this.
+
 ## 8. Hops
 
 Two agents can wake each other forever, each with a perfectly good message. So everything carries a count.
 
 - What a **person** sends or does is hop 0.
-- A turn's hop is the **lowest** hop among everything it was given.
+- A turn's hop is the **lowest** hop among the calls it has been given so far. What else it was shown does not count. When a call with a lower hop is handed into it, that holds for what it does from then on.
 - What a **turn** sends or does is one hop more than the turn.
 
 A call wakes an agent only when its hop is below a limit:
@@ -185,6 +193,8 @@ A call wakes an agent only when its hop is below a limit:
 |---|---|
 | `question`, `task` | 16 |
 | all others | 4 |
+
+The two numbers are settings. The checks expect these.
 
 So agents can pass a conversation on three times by talking, and much further by giving Tasks, asking and answering. Any message from a person starts over at 0.
 

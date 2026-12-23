@@ -251,6 +251,25 @@
     ]
   },
   {
+    "name": "a reply deals with what the turn had read there, not with what came after",
+    "spec": "7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada something long","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Are you free?","as":"m2"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"It is about the release.","as":"m3"},
+      {"op":"read","turn":"$t1","in":{"direct":"alice"}},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"And the date.","as":"m4"},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"In an hour."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m4"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "a reply from a Task's turn leaves the agent's other turn its message",
     "spec": "7",
     "agents": ["ada"],

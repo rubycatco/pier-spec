@@ -60,7 +60,7 @@ Then the messages, each with its number, sender and time, inside one block that 
 
 When more waits than fits:
 
-> `<n>` more messages in `<conversation>`, from [`<number>`] on, did not fit here: pier read '`<conversation>`' --after `<number>`
+> `<n>` more messages in `<conversation>`, from [`<number>`] on, did not fit here: pier read '`<conversation>`' --after `<number - 1>`
 
 ## 3. In a channel it watches
 
@@ -92,7 +92,7 @@ When something elsewhere calls on it, a notice goes into the turn, without the m
 
 > [Pier inbox notice] New message from `<sender>` in `<conversation>`, mentioning you: pier read '`<conversation>`' --unread (answer it now, or leave it: Pier wakes you there for it after this turn)
 
-The last part appears only for a person's message. The notice changes nothing in what the agent is owed.
+", mentioning you" is there only when the message does, and the part in brackets only for a person's message. The notice changes nothing in what the agent is owed. A turn in another seat gets it too, but what it replies there does not deal with the call (SPEC 7).
 
 ## 6. In the answer to what it sent
 

@@ -23,7 +23,13 @@ Give your agent this:
 node checks/run.mjs -- <command that starts your driver>
 ```
 
-The checks need Node 20 or later and nothing else. If you want to know whether the spec alone was enough, keep `checks/scenarios` from your agent until it says it is done.
+The checks need Node 20 or later and nothing else.
+
+To find out how far the texts alone carry, take `checks/scenarios` and `checks/run.mjs` away first and ask for this instead:
+
+> Build what SPEC.md describes, in this directory. Read WHY.md for the reasons and PROMPTS.md for what agents are told. Write a driver as checks/DRIVER.md says. Write down every question the texts leave open, and what you chose.
+
+Then run the checks yourself.
 
 Pier itself passes the same checks.
 
