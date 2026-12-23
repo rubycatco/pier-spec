@@ -1,0 +1,107 @@
+[
+  {
+    "name": "a handle in prose is a mention, whatever is around it",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"(@ada)","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"end","turn":"$t0","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"**@ada** please","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"\"@ada\" is who I mean","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Hi @ADA, one thing","as":"m3"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m3"],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"请 @ada 看一下","as":"m4"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m4"],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"见上，@ada 看下","as":"m5"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m5"],"as":"t5"}]},
+      {"op":"end","turn":"$t5","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"ping:\n- @ada\n- the others","as":"m6"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m6"],"as":"t6"}]},
+      {"op":"end","turn":"$t6","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"compare: > @ada said so","as":"m7"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m7"],"as":"t7"}]},
+      {"op":"end","turn":"$t7","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @ada @ada","as":"m8"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m8"],"as":"t8"}]},
+      {"op":"end","turn":"$t8","ok":true}
+    ]
+  },
+  {
+    "name": "a handle in code or a quote is no mention",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Run `send @ada hi` to call it"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Use ``@ada ` `` as written"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"```sh\nsend @ada hi\n```"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"~~~\n@ada\n~~~\nDone."},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Example:\n\n    send @ada hi\n\nThat is all."},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"> @ada said so"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"From the log:\n> > @ada earlier"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"- note:\n  > @ada wrote this"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a line right after a quote still belongs to it, and a blank line ends it",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"> The release is late.\n@ada please decide"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"> The release is late.\n\n@ada please decide","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "an unclosed fence runs to the end of the message",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"```\nlog line\n\n@ada look at this"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "part of a longer word, an address or another handle is no mention",
+    "spec": "4",
+    "agents": ["ada","ada-2"],
+    "channels": {"general":["ada","ada-2"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"mail someone@ada or team.@ada"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@@ada and @adam and @ada_x"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada-2 this one is yours","as":"m3"},
+      {"wakes":[{"agent":"ada-2","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "prose beside code still counts",
+    "spec": "4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"`@bo` is only an example. @ada, try `send @bo`","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  }
+]

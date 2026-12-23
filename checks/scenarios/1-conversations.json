@@ -1,0 +1,121 @@
+[
+  {
+    "name": "a person's direct message wakes the agent",
+    "spec": "3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Morning. What is left?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "a plain message in a channel wakes nobody",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Lunch, anyone?"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a mention wakes the agent it names, for that message alone",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The build is slow today."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada can you look at it?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "a mention wakes an agent that is not in the channel",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@bo what do you think?","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "one message can wake several agents",
+    "spec": "3",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada and @cy, compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]},{"agent":"cy","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "an agent's direct message wakes the other agent, one hop on",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Ask bo.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"direct":"bo"},"text":"Is the schema final?","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"ada"},"hop":1,"why":["direct"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "an agent's own message never wakes it, even one that names it",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Post an update.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"@ada here, the update is done"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a direct message that also names the agent calls on it once, as a direct message",
+    "spec": "3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"@ada are you there?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "messages that wait together are handed over in one turn",
+    "spec": "7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"First thing.","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Second thing.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1","$m2"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a person's message that names nobody known wakes nobody",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@nobody-here please look"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "naming an agent in someone else's direct conversation does not reach it",
+    "spec": "3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"I would not ask @bo about this.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"]}]}
+    ]
+  }
+]

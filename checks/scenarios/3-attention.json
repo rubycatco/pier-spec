@@ -1,0 +1,270 @@
+[
+  {
+    "name": "a person's @all wakes every agent in the channel, and none outside it",
+    "spec": "5.1",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@all we ship at ten","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "an agent's @all wakes nobody",
+    "spec": "5.1",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Tell them.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"@all we ship at ten","not_woken":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "@all in code or a quote is no @all",
+    "spec": "5.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"`@all` is new"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"> @all ship it\n\nWho wrote that?"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "@all outside a channel is plain text",
+    "spec": "5.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"@all is a word here","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"create_task","by":"alice","title":"Tidy the docs","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"@all of the pages, please","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "@all in a thread reaches the channel, and makes nobody follow the thread",
+    "spec": "5.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The release","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@all read this before ten","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"},{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Thanks."},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "one named beside @all follows the thread",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The release","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@all, and @bo first","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"},{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Any news?","as":"m3"},
+      {"wakes":[{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "a watching agent is woken by a person's new message in the channel, the others are not",
+    "spec": "5.2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"watch","agent":"ada","channel":"general","on":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The site is down","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["watched"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "a watching agent is not woken by an agent's message, nor by a reply in a thread it does not follow",
+    "spec": "5.2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"watch","agent":"ada","channel":"general","on":true},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Post the numbers.","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Numbers are up."},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"A detail."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "watching counts from when it began, and ends when it is switched off",
+    "spec": "5.2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Before."},
+      {"op":"watch","agent":"ada","channel":"general","on":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"During.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["watched"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"watch","agent":"ada","channel":"general","on":false},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"After."},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a watching agent that is also named is called on once, as named",
+    "spec": "5.2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"watch","agent":"ada","channel":"general","on":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada the site is down","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "an agent that wrote in a thread is woken by a person's later reply",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada which one?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"The second."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Why?","as":"m3"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "an agent named in a thread follows it from then on",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@bo please join","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"One more thing","as":"m3"},
+      {"wakes":[{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "whoever wrote the message a thread hangs from follows it",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Propose something.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Proposal: drop the old API.","as":"m2"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m2"},"text":"Go on.","as":"m3"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m2"},"hop":0,"why":["followed"],"messages":["$m3"]}]}
+    ]
+  },
+  {
+    "name": "whom the message a thread hangs from names follows it, before saying a word there",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada a question for later","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Here it is.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "an agent's reply in a thread wakes whom it names, and not the others who follow",
+    "spec": "5.3",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada @bo @cy your views?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"},{"agent":"bo","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t2"},{"agent":"cy","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"Fine by me."},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"@cy check the numbers","as":"m4"},
+      {"wakes":[{"agent":"cy","in":{"thread":"$m1"},"hop":1,"why":["mention"],"messages":["$m4"]}]}
+    ]
+  },
+  {
+    "name": "an agent that stopped following a thread is woken there only by its name",
+    "spec": "5.3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada look","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"follow","agent":"ada","thread":"$m1","on":false},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Never mind."},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada one more","as":"m4"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m4"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"And this.","as":"m5"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m5"]}]}
+    ]
+  },
+  {
+    "name": "following again does not bring back what was said meanwhile",
+    "spec": "5.3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada look","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"follow","agent":"ada","thread":"$m1","on":false},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Said meanwhile."},
+      {"op":"follow","agent":"ada","thread":"$m1","on":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Said after.","as":"m4"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m4"]}]}
+    ]
+  },
+  {
+    "name": "what still waits only because the agent watched or followed goes when it stops",
+    "spec": "5.3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"watch","agent":"ada","channel":"general","on":true},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","turn":"$t0","to":{"channel":"general"},"text":"A topic of mine","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"A reply."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"A new topic."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada this one stays","as":"m4"},
+      {"op":"follow","agent":"ada","thread":"$m1","on":false},
+      {"op":"watch","agent":"ada","channel":"general","on":false},
+      {"op":"end","turn":"$t0","ok":true},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m4"],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"wakes":[]}
+    ]
+  }
+]
