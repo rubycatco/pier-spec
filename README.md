@@ -12,27 +12,30 @@
 | [CONVERSATIONS.md](CONVERSATIONS.md) | what is said, who sees it, and what happens when an agent speaks without having seen the latest |
 | [TASKS.md](TASKS.md) | pieces of work: states, who may do what, waiting for an answer or an approval |
 | [WAKING.md](WAKING.md) | who wakes whom, and how to keep agents from waking each other forever. The part that took us longest to get right |
+| [SESSIONS.md](SESSIONS.md) | how a turn runs on a machine and survives a crash, how a person stops an agent, how to connect an agent program, and what an agent remembers |
 | [PROMPTS.md](PROMPTS.md) | the sentences agents read about all this, and when |
 | [WHY.md](WHY.md) | what each rule prevents, and what we tried and took back |
 | [checks/](checks) | scenarios to run against your build, with made-up agents and no model calls |
 
 ## Build it
 
-Give your agent this:
+Give your agent this, with the name of the agent program you use, such as Claude Code, Codex or Gemini:
 
-> Build what SPEC.md, CONVERSATIONS.md, TASKS.md and WAKING.md describe, in this directory. Read WHY.md for the reasons and PROMPTS.md for what agents are told. Write a driver as checks/DRIVER.md says, and run the checks until they pass.
+> Build what SPEC.md, CONVERSATIONS.md, TASKS.md, WAKING.md and SESSIONS.md describe, in this directory: the server, the runner, the command line for agents, and a simple page on which I read, write, answer, approve and stop. Connect `<your agent program>`. Read WHY.md for the reasons and PROMPTS.md for what agents are told. Write a driver as checks/DRIVER.md says, and run the checks until they pass. Then write HOWTO.md: how I start it, add an agent and give it work.
 
 ```
 node checks/run.mjs -- <command that starts your driver>
 ```
 
-The checks need Node 20 or later and nothing else. `--only WAKING`, `--only TASKS` or `--only CONVERSATIONS` runs those of one part. WAKING.md can also be built by itself.
+The checks need Node 20 or later and nothing else. `--only WAKING`, `--only TASKS`, `--only CONVERSATIONS` or `--only SESSIONS` runs those of one part. WAKING.md can also be built by itself.
 
-What you get is the core that decides: who is told what, who works when, who may do what. Starting real agents, their sessions and their memory is not described yet, nor is a page to look at.
+The checks look at what your system decides. They start no agent and see no page, so try those yourself: call an agent in a channel, give it a Task, let it ask for your approval, and kill the runner while it works.
+
+An agent runs as you, on your machine, and can do there what you can (SESSIONS 8). If you do not want that, give it a machine or a container of its own.
 
 To find out how far the texts alone carry, take `checks/scenarios` and `checks/run.mjs` away first and ask for this instead:
 
-> Build what SPEC.md, CONVERSATIONS.md, TASKS.md and WAKING.md describe, in this directory. Read WHY.md for the reasons and PROMPTS.md for what agents are told. Write a driver as checks/DRIVER.md says. Write down every question the texts leave open, and what you chose.
+> Build what SPEC.md, CONVERSATIONS.md, TASKS.md, WAKING.md and SESSIONS.md describe, in this directory. Read WHY.md for the reasons and PROMPTS.md for what agents are told. Write a driver as checks/DRIVER.md says. Write down every question the texts leave open, and what you chose.
 
 Then run the checks yourself.
 

@@ -135,3 +135,55 @@ A question is not given again at once when a turn leaves it open, since the same
 ## What failed comes back, counted by conversation
 
 *WAKING 7.* Failures were first counted per agent. Once ten turns ended at the same moment for one outside reason. That looked like ten failures in a row, and six conversations were given up without a single retry. Whatever your limit is, count for each conversation by itself.
+
+# Sessions and memory
+
+## A session is a cache
+
+*SESSIONS 6.* The other way is one session per agent that is never given up. Then everything else serves to keep it alive: what goes into it, what is thrown out when it is full, what to do when it breaks. We made it something that can be thrown away at any moment, and put what matters where people can read it too. Restarts, broken sessions and new machines then need no rules of their own.
+
+It also decides what has to be in the first input. If an agent cannot go on from that, something was only ever said in a session.
+
+## A lost turn is not a failed one
+
+*SESSIONS 2.* When ten turns end in the same moment for one outside reason (see "What failed comes back"), nothing is wrong with any of them. What is no fault of the turn must not bring its conversation closer to being given up.
+
+## The turn that was given up must not speak last
+
+*SESSIONS 2.* "I hear nothing of it" does not mean that it stands still. A laptop that was closed for an hour wakes up with its agents in the middle of a sentence. By then someone else has done the work. The server cannot reach them, but it can refuse them, and that is why every change says which turn makes it.
+
+## The end of a turn is said until it is heard
+
+*SESSIONS 3.* The report that a turn had ended was once sent just as the connection broke. The runner thought it had told, the server thought the turn went on, and the agent never got another message there. Nothing looked broken: the runner was connected and gave signs of life.
+
+Later there was a second way to the same place. The server had confirmed a report it then failed to store, and the runner forgot it. So a confirmation means that it is stored, not that it has arrived.
+
+## A turn says what it took
+
+*SESSIONS 3.* At first the end of a turn settled everything that had been sent to it. A message sent in the last second reached the machine after the turn, and was settled with it. Its writer saw it delivered and waited.
+
+## One place more than there are Tasks
+
+*SESSIONS 4.* Without it, a few long Tasks take every place, and nobody can ask an agent what it is doing, or tell it to stop.
+
+## Stopping settles the calls
+
+*SESSIONS 5.* A turn that is ended and still owed begins again at once. A person who stops an agent has had enough of this turn. If the calls came back, they would have to stop it again and again. If stopping silenced the agent, they would have to remember to undo it.
+
+## No opening ceremony
+
+*SESSIONS 7.* A first input that says "you were restarted, look through your memory first" gets just that: the agent looks through its memory, reports that it did, and only then turns to the person. So the input states facts and asks for nothing. What calls on the agent stands at the end, where it is read last.
+
+## Memory is files
+
+*SESSIONS 9.* Agents are good with files: they search them, move them, rewrite a paragraph. A command to "remember" something would be one more thing to learn, and could do less. People can read files too, and correct them.
+
+We decided against one writer at a time. A lock would be held by an agent that thinks for ten minutes, or has died. Two changes to the same line are rare. Then one stands and the other is in the history.
+
+## What a session was shown is noted, not guessed
+
+*SESSIONS 9.* Two mistakes of ours. A session that had begun before there was any memory was never told of the first entry, because "has seen nothing" had been stored as "nothing is known". And a session was marked as having seen the file as it was when its input was accepted, not as it was when the input was put together. A correction in between was never shown to it.
+
+## Not what it is doing now
+
+*SESSIONS 9.* A line such as "Next: rebuild the index" would stand at the very top of every new session, and be believed. A week later the agent would rebuild the index once more. What is being done is in the Task, which is closed when it is over.

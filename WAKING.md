@@ -177,7 +177,7 @@ A call that waits for a seat is also dealt with when the turn now in that seat, 
 
 Such a reply deals with every call there whose message the turn had seen, and with none that came later or that only a turn in another seat has seen. One that was held back (CONVERSATIONS 5) deals with nothing. It never answers a question (6.3). A reply from another seat does not count: the turn to come knows nothing of it. A new message in the channel itself deals with nothing. Nor does **reading**: an agent that has merely seen a message in passing is still woken for it.
 
-**Exactly once.** No call may be lost, and none may be given to two turns, but for failed turns and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
+**Exactly once.** No call may be lost, and none may be given to two turns, but for turns that failed or were lost and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
 
 - what was accepted before still starts its turns;
 - turns that were under way are still under way, and are not started a second time. Agents may well outlive the system: a turn can act and end after the restart;
@@ -208,11 +208,11 @@ A call at or over its limit is **withheld**: it wakes nobody, not now and not la
 
 The sender MUST be told at once, in the answer to what it sent or did, which agents were not woken because of the limit. It is told only of agents that would otherwise have been called on, not of followers an agent's reply never wakes. One that the same change sets going all the same, by a call that had been kept back until then (6.4), need not be named. The people in the conversation SHOULD be able to see it too.
 
-The limits are on waking. Two turns that both go on and keep reading what the other writes can talk for as long as they run. Ending turns that run too long is not in this part.
+The limits are on waking. Two turns that both go on and keep reading what the other writes can talk for as long as they run. Whether a turn that runs too long is ended is yours to decide (SESSIONS 10).
 
 ## 9. Not in this part
 
-Comments on documents. News from pull requests. An agent's own timers and background commands. Passing a reply under a Task's report on to the Task. How many turns a machine runs at once, usage limits, and turns that hang. Archived agents and channels.
+Comments on documents. News from pull requests. An agent's own timers and background commands. Passing a reply under a Task's report on to the Task. How a turn is carried out on a machine, how many run at once, usage limits, turns that hang or are lost, and how a person stops one: that is SESSIONS.md. Archived agents and channels.
 
 ## 10. Yours to decide
 

@@ -88,11 +88,37 @@ const describeTurn = (turn, names) =>
     (turn.messages ?? []).length === 0 ? "" : ` (${turn.messages.map((id) => names.get(id) ?? id).join(", ")})`
   }`;
 
+/** What is wrong with the text a turn was given, or undefined. `tells`: it contains these. `lacks`: it contains none of these. */
+function misgiven({ tells = [], lacks = [] }, turn) {
+  if (typeof turn.input !== "string") return 'has no "input"';
+  const text = turn.input.toLowerCase();
+  const missing = tells.find((words) => !text.includes(words.toLowerCase()));
+  if (missing !== undefined) return `is not given ${JSON.stringify(missing)}`;
+  const extra = lacks.find((words) => text.includes(words.toLowerCase()));
+  return extra === undefined ? undefined : `is given ${JSON.stringify(extra)}`;
+}
+
+/**
+ * Judges the session a turn is in and what it was given, as far as the scenario says. `sessions` has the session of each
+ * turn so far. `apart`: turns whose session this must not be. `ifNew` and `ifOn` hold for a session that begins with this
+ * turn, and for one that goes on.
+ */
+function judgeSession(want, turn, sessions) {
+  const { apart = [], tells, lacks, ifNew, ifOn } = want;
+  if (apart.length === 0 && [tells, lacks, ifNew, ifOn].every((each) => each === undefined)) return undefined;
+  if (typeof turn.session !== "string") return 'has no "session"';
+  if (apart.some((other) => sessions.get(other) === turn.session)) return `is in session ${turn.session}, which is not for it`;
+  const isNew = ![...sessions].some(([other, session]) => other !== turn.turn && session === turn.session);
+  const problem = misgiven({ tells, lacks }, turn) ?? misgiven((isNew ? ifNew : ifOn) ?? {}, turn);
+  return problem === undefined ? undefined : `${problem} (in a session that ${isNew ? "begins" : "goes on"})`;
+}
+
 /** Compares what the driver started with what the scenario expects. Order does not matter. */
-function compareTurns(expected, actual, saved) {
+function compareTurns(expected, actual, saved, sessions) {
   const names = new Map(Object.entries(saved).map(([name, id]) => [id, name]));
   const left = [...actual];
   const missing = [];
+  let misjudged;
   for (const want of expected) {
     const at = left.findIndex(
       (turn) =>
@@ -107,9 +133,11 @@ function compareTurns(expected, actual, saved) {
     else {
       const [found] = left.splice(at, 1);
       if (want.as !== undefined) saved[want.as] = found.turn;
+      const problem = judgeSession(want, found, sessions);
+      if (problem !== undefined) misjudged ??= `${describeTurn(found, names)}: ${problem}\n    its input: ${JSON.stringify(found.input)?.slice(0, 1_500)}`;
     }
   }
-  if (missing.length === 0 && left.length === 0) return undefined;
+  if (missing.length === 0 && left.length === 0) return misjudged;
   const list = (turns) => (turns.length === 0 ? "      nobody" : turns.map((turn) => `      ${describeTurn(turn, names)}`).join("\n"));
   return `expected to be woken:\n${list(expected)}\n    were woken:\n${list(actual)}`;
 }
@@ -139,6 +167,8 @@ const JUDGED = {
   ids: (want, answer) => (same(sorted(answer.ids), sorted(want)) ? undefined : "expected the ids " + JSON.stringify(want)),
   tasks: (want, answer) => (same(sorted(answer.tasks), sorted(want)) ? undefined : "expected the Tasks " + JSON.stringify(want)),
   stands: (want, answer) => (agrees(want, answer) ? undefined : "expected " + JSON.stringify(want)),
+  holds: (want, answer) => (want.every((words) => typeof answer.text === "string" && answer.text.includes(words)) ? undefined : "expected a file with " + JSON.stringify(want)),
+  versions: (want, answer) => (want.every((each) => (answer.versions ?? []).some((version) => agrees(each, version))) ? undefined : "expected versions like " + JSON.stringify(want)),
   not: (want, answer) => (agrees(want, answer) ? "expected anything but " + JSON.stringify(want) : undefined),
 };
 
@@ -154,26 +184,31 @@ export async function runScenario(scenario, start) {
   const driver = await start(stateDir);
   const saved = {};
   const given = new Map();
+  const sessions = new Map();
   let at = 0;
   const wakes = async () => {
     const response = await driver.call({ op: "wakes" });
     if (response.ok !== true || !Array.isArray(response.turns)) throw new Error(`"wakes" answered ${JSON.stringify(response)}`);
     for (const turn of response.turns) for (const id of turn.messages ?? []) given.set(givenKey(turn.agent, id), (given.get(givenKey(turn.agent, id)) ?? 0) + 1);
+    for (const turn of response.turns) if (typeof turn.session === "string") sessions.set(turn.turn, turn.session);
     return response.turns;
   };
   try {
-    const setup = await driver.call({ op: "setup", people: scenario.people ?? ["alice"], agents: scenario.agents, channels: scenario.channels ?? {} });
+    const setup = await driver.call({ op: "setup", people: scenario.people ?? ["alice"], agents: scenario.agents, channels: scenario.channels ?? {}, ...(scenario.slots === undefined ? {} : { slots: scenario.slots }) });
     if (setup.ok !== true) throw new Error(`"setup" answered ${JSON.stringify(setup)}`);
     for (const step of scenario.steps) {
       at += 1;
       if (step.crash === true) await driver.crash();
       else if (step.wakes !== undefined) {
-        const problem = compareTurns(resolved(step.wakes, saved), await wakes(), saved);
+        const problem = compareTurns(resolved(step.wakes, saved), await wakes(), saved, sessions);
         if (problem !== undefined) throw new Error(problem);
       } else if (step.given !== undefined) {
         const { agent, message, times } = resolved(step.given, saved);
         const found = given.get(givenKey(agent, message)) ?? 0;
         if (found !== times) throw new Error(`${agent} was handed ${step.given.message.slice(1)} ${found} times, expected ${times}`);
+      } else if (step.any === true) {
+        // Starts what can start, or hands it in, without judging it. For what may come in either of two ways.
+        await wakes();
       } else if (step.drain === true) {
         // Collects whatever is started without judging it, and ends each turn well. For what may come in either of two ways.
         for (let round = 0; round < 10; round += 1) {
@@ -182,9 +217,11 @@ export async function runScenario(scenario, start) {
           for (const id of new Set(turns.map((turn) => turn.turn))) await driver.call({ op: "end", turn: id, ok: true });
         }
       } else {
-        const { as, not_woken: notWoken, refused, ...rest } = step;
+        const { as, not_woken: notWoken, refused, either, ...rest } = step;
         const request = Object.fromEntries(Object.entries(rest).filter(([key]) => !(key in JUDGED)));
         const response = await driver.call(resolved(request, saved));
+        // Refused or not, as the build likes: what counts is what comes after.
+        if (either === true && response.refused === true) continue;
         if (refused === true) {
           if (response.ok !== false || response.refused !== true) throw new Error(`"${step.op}" should have been refused, and answered ${JSON.stringify(response)}`);
           continue;

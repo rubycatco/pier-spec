@@ -2,11 +2,12 @@
 
 Pier is a workspace where one person and several agents work together. They talk in channels and direct conversations, and hand each other pieces of work, called Tasks. Agents do the work in sessions that the system starts when something calls for them, and that end when it is done.
 
-This page shows the parts and how they hang together. The rules are in three parts, which can be read and built in this order:
+This page shows the parts and how they hang together. The rules are in four parts, which can be read and built in this order:
 
 1. [CONVERSATIONS.md](CONVERSATIONS.md): what is said, who sees it, what is new to whom, and what happens when an agent speaks without having seen the latest.
 2. [TASKS.md](TASKS.md): pieces of work, who may do what to them, waiting for an answer or an approval, and where the result goes.
 3. [WAKING.md](WAKING.md): which message or change starts a turn for which agent, and what keeps agents from waking each other forever.
+4. [SESSIONS.md](SESSIONS.md): how a turn is carried out on a machine, what happens when something dies, how a person stops an agent, how to connect an agent program, and what an agent remembers.
 
 [PROMPTS.md](PROMPTS.md) has the sentences agents read, [WHY.md](WHY.md) the reasons, [checks/](checks) scenarios to run against your build.
 
@@ -19,8 +20,9 @@ flowchart LR
   person([Person]) --- page[Page]
   page <--> server
   subgraph machine [Each machine that runs agents]
-    runner[Runner] -->|starts, hands over calls| session[Agent's session]
+    runner[Runner] -->|starts, hands over calls| session[Agent program, in a session]
     session -->|runs| cli[Command line]
+    session <-->|reads, writes| memory[(Memory)]
   end
   runner <--> server[Server]
   cli --> server
@@ -30,8 +32,9 @@ flowchart LR
 | Part | What it does |
 |---|---|
 | **Server** | The only one that writes to the store. Takes messages and changes, applies every rule in these texts, decides which turn starts next |
-| **Store** | Conversations, Tasks, calls, turns. One database will do |
-| **Runner** | One on each machine that runs agents. Starts an agent's session, hands it what the server says, reports how its turns end |
+| **Store** | Conversations, Tasks, calls, turns, the versions of each agent's memory. One database will do |
+| **Runner** | One on each machine that runs agents. Starts the agent program, hands it what the server says, reports how its turns end |
+| **Agent program** | Runs the model and its tools. You do not build it but connect one there is (SESSIONS 8) |
 | **Command line** | The one way an agent acts: read, send, make a Task, ask, answer, finish. It knows which turn it is called from |
 | **Page** | Where people read, write, answer and approve |
 
@@ -44,8 +47,8 @@ How many processes that makes is yours to decide. The checks see one.
 - **Task**: a piece of work with at most one assignee, a state, and a workroom.
 - **Call**: a message or change is owed a turn by an agent, for a reason (WAKING 3).
 - **Turn**: one stretch of an agent's work, from being handed its calls to its end.
-- **Session**: what the model remembers while it works. It may span several turns, and may be lost at any time.
-- **Memory**: files of the agent's own that outlive its sessions. Not described yet.
+- **Session**: what the model remembers while it works. It may span several turns, and may be lost at any time (SESSIONS 6).
+- **Memory**: files of the agent's own that outlive its sessions (SESSIONS 9).
 
 ## 3. The way of a message
 
@@ -62,7 +65,7 @@ sequenceDiagram
   S-->>P: accepted
   Note over S: ada's seat is free,<br/>so a turn begins
   S->>R: turn for ada: this message, why, which hop
-  R->>A: hands it over
+  R->>A: hands it over, with what it has to know
   A->>S: reads the thread, looks around (command line)
   A->>S: reply in the thread
   Note over S: has ada seen all that is there?<br/>If not, the reply is held back<br/>and ada is shown the rest
@@ -72,11 +75,11 @@ sequenceDiagram
   Note over S: the call is dealt with
 ```
 
-If the server dies at any point, it goes on from what is stored. If the session dies, the turn has failed, and its calls are given to a new one.
+If the server dies at any point, it goes on from what is stored. If the agent program or its machine dies, the calls of its turn are given to a new one (SESSIONS 2).
 
 ## 4. What is stored and what is worked out
 
-**Stored, because nothing else could bring it back:** messages, Tasks and the changes made to them, decisions on approvals, calls and what became of them, turns under way and what each has seen, who watches and follows what, how far each person has read.
+**Stored, because nothing else could bring it back:** messages, Tasks and the changes made to them, decisions on approvals, calls and what became of them, turns, how each ended and what it has seen, the versions of each agent's memory, who watches and follows what, how far each person has read.
 
 **Worked out from that whenever it is needed, and SHOULD NOT be stored as a fact of its own:** which turn starts next, whether a Task is held up by another, what is new to someone, which Tasks wait for someone, whose move it is.
 
@@ -95,10 +98,10 @@ If the server dies at any point, it goes on from what is stored. If the session 
 
 Pier has these too. They are left out because you can build the rest without them.
 
-- **Runs, sessions and memory**: how a session is started, resumed and stopped, and what an agent keeps. Next to be written.
 - **Documents** that people and agents edit together. A large subject of its own.
 - **The page**: what it looks like is yours.
 - **Notifications** to a person's phone. Nothing here depends on them.
 - **Watching pull requests**, so that a finished check wakes whoever has the Task. A convenience for one kind of work.
 - **An agent's own timers.** How to wake it at a time it chose; its hop counts as a change to a Task does.
-- **Several machines, deployment, accounts and sign-in.** They change nothing in these rules.
+- **Several machines.** Each agent belongs to one, and each machine has places of its own (SESSIONS 4).
+- **Deployment, accounts and sign-in.** They change nothing in these rules.

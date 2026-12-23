@@ -1,0 +1,154 @@
+[
+  {
+    "name": "what a lost turn was given is given again, and the lost one can change nothing any more",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"lose","which":"$t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":true,"either":true},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"From the turn that was lost.","refused":true},
+      {"op":"send","turn":"$t2","to":{"direct":"alice"},"text":"From the new one.","as":"m2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"read","by":"alice","in":{"direct":"ada"},"shows":[{"kind":"message","by":"alice"},{"kind":"message","by":"ada","text":"From the new one.","id":"$m2"}]}
+    ]
+  },
+  {
+    "name": "a failure reported of a turn that was lost does not touch the one that took its place",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"lose","which":"$t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":false,"either":true},
+      {"op":"send","turn":"$t2","to":{"direct":"alice"},"text":"Still here.","as":"m2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t1","ok":false,"either":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a turn that failed can change nothing any more",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":false},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done after all.","refused":true},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"One more thing.","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","result":null}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"Done."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done"}}
+    ]
+  },
+  {
+    "name": "a lost turn does not finish the Task that a new one has",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"lose","which":"$t1"},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"From the lost turn.","refused":true},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?","refused":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"From the lost turn.","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null,"result":null}}
+    ]
+  },
+  {
+    "name": "a turn that is lost after its Task went to someone else starts nobody again",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"lose","which":"$t1","either":true},
+      {"wakes":[]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a turn that is lost keeps its hop when it is given again",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"@bo is it green?","as":"m1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"channel":"general"},"hop":1,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"lose","which":"$t2"},
+      {"wakes":[{"agent":"bo","in":{"channel":"general"},"hop":1,"why":["mention"],"messages":["$m1"],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "one turn that is lost leaves the others alone",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"lose","which":"$t1"},
+      {"op":"send","turn":"$t2","to":{"direct":"ada"},"text":"Which notes?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t3"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[{"agent":"ada","in":{"direct":"bo"},"hop":1,"why":["direct"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "that a turn was lost survives the server's death",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"crash":true},
+      {"op":"lose","which":"$t1"},
+      {"crash":true},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"From the turn that was lost.","refused":true},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2"}]},
+      {"crash":true},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"And again.","refused":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "what came too late for a turn begins one of its own, once",
+    "spec": "SESSIONS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Wait, not that one!","as":"m1"},
+      {"any":true},
+      {"op":"end","turn":"$t1","ok":true,"untaken":["$m1"]},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  }
+]

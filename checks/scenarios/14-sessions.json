@@ -1,0 +1,93 @@
+[
+  {
+    "name": "a Task has a session of its own",
+    "spec": "SESSIONS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2","apart":["$t1"]}]},
+      {"op":"create_task","by":"alice","title":"Fix the exporter","assignee":"ada","as":"k2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k2"},"hop":0,"why":["task"],"messages":[],"as":"t3","apart":["$t1","$t2"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"And empty files?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t4","apart":["$t1","$t3"]}]}
+    ]
+  },
+  {
+    "name": "what is said in a direct conversation is not in the session of another",
+    "spec": "SESSIONS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Between us: the budget is gone.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"bob","to":{"direct":"ada"},"text":"Morning.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"bob"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2","apart":["$t1"],"lacks":["the budget is gone"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada what is new?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t3","apart":["$t1","$t2"],"lacks":["the budget is gone"]}]}
+    ]
+  },
+  {
+    "name": "an agent whose sessions are gone goes on in a new one",
+    "spec": "SESSIONS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"forget","agent":"ada"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Please go on.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t2","apart":["$t1"],"tells":["Fix the importer","Please go on."]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a turn is given what was said, by whom",
+    "spec": "SESSIONS 7",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"bob","to":{"channel":"general"},"text":"@ada is the build green?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1","tells":["is the build green?","bob","general"]}]}
+    ]
+  },
+  {
+    "name": "a new session is told what was approved, in the words of the request",
+    "spec": "SESSIONS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I drop the table orders_old?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"forget","agent":"ada"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"text":"Only after the backup."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2","apart":["$t1"],"tells":["Fix the importer","May I drop the table orders_old?","Only after the backup."]}]}
+    ]
+  },
+  {
+    "name": "a new session is told what was declined, and why",
+    "spec": "SESSIONS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I drop the table orders_old?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"forget","agent":"ada"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":false,"text":"Not without a copy."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2","tells":["May I drop the table orders_old?","Not without a copy."]}]}
+    ]
+  }
+]

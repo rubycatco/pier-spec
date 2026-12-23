@@ -1,0 +1,116 @@
+[
+  {
+    "name": "a turn that was stopped does not begin again, and what is said next wakes the agent",
+    "spec": "SESSIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"stop","by":"alice","which":"$t1"},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"One more thing.","refused":true},
+      {"op":"end","turn":"$t1","ok":false,"either":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Do this instead.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "no agent stops a turn",
+    "spec": "SESSIONS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"stop","turn":"$t2","which":"$t1","refused":true},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"Still here.","as":"m2"}
+    ]
+  },
+  {
+    "name": "a Task stays its assignee's when its turn is stopped",
+    "spec": "SESSIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"stop","by":"alice","which":"$t1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada"}},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done.","refused":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Go on, but leave v1 alone.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"Done."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"done"}}
+    ]
+  },
+  {
+    "name": "what a stopped turn was not given yet still wakes the agent",
+    "spec": "SESSIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada is it green?","as":"m1"},
+      {"wakes":[]},
+      {"op":"stop","by":"alice","which":"$t1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "stopping the one that was asked leaves the question open",
+    "spec": "SESSIONS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?","as":"q1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"stop","by":"alice","which":"$t2"},
+      {"wakes":[]},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"for":"bo","id":"$q1"}}},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Please answer that one.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t3"}]},
+      {"op":"answer","turn":"$t3","task":"$k1","question":"$q1","text":"v2","either":true}
+    ]
+  },
+  {
+    "name": "stopping the former assignee takes nothing from the new one",
+    "spec": "SESSIONS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"stop","by":"alice","which":"$t1","either":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "that a turn was stopped survives the server's death",
+    "spec": "SESSIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"stop","by":"alice","which":"$t1"},
+      {"crash":true},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"One more thing.","refused":true},
+      {"wakes":[]}
+    ]
+  }
+]

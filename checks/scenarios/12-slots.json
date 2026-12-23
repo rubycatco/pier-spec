@@ -1,0 +1,61 @@
+[
+  {
+    "name": "turns wait when the machine is full, and one place is kept for what is not a Task",
+    "spec": "SESSIONS 4",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "slots": 1,
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"op":"create_task","by":"alice","title":"Fix the exporter","assignee":"bo","as":"k2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@cy is it green?","as":"m1"},
+      {"wakes":[{"agent":"cy","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k2"},"hop":0,"why":["task"],"messages":[],"as":"t3"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "whoever has waited longest goes first",
+    "spec": "SESSIONS 4",
+    "agents": ["ada","bo","cy","dee"],
+    "channels": {"general":["ada","bo","cy","dee"]},
+    "slots": 1,
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","assignee":"ada","as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Two.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"},{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"send","by":"alice","to":{"direct":"dee"},"text":"Three.","as":"m3"},
+      {"op":"send","by":"alice","to":{"direct":"cy"},"text":"Four.","as":"m4"},
+      {"wakes":[]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"dee","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m3"],"as":"t3"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"cy","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m4"]}]}
+    ]
+  },
+  {
+    "name": "what waits for a place survives the server's death",
+    "spec": "SESSIONS 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "slots": 1,
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"create_task","by":"alice","title":"Two","assignee":"bo","as":"k2"},
+      {"wakes":[]},
+      {"crash":true},
+      {"wakes":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"crash":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k2"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  }
+]

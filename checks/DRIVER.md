@@ -1,6 +1,6 @@
 # The driver
 
-The checks do not know your API. They talk to a small program you write, the **driver**, which turns their requests into calls on your implementation. Agents are made up: no model is asked anything.
+The checks do not know your API. They talk to a small program you write, the **driver**, which turns their requests into calls on your implementation. Agents are made up: no model is asked anything, and no agent program is started. For the checks the driver stands in for the runner too.
 
 ```
 node checks/run.mjs -- <command that starts your driver>
@@ -28,13 +28,13 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 
 ## Requests
 
-`by` or `turn` says who acts. Where the table shows one of them, the other may stand instead, except for `ask`, `request` and `end`, which are always a turn's, and `new` and `waiting_for`, which are always a person's. What stands in brackets may be left out; everything else is always there.
+`by` or `turn` says who acts. Where the table shows one of them, the other may stand instead, except for `ask` and `request`, which are always a turn's, and `new` and `waiting_for`, which are always a person's. `end`, `lose` and `forget` are what happens on the machine, and nobody's act. What stands in brackets may be left out; everything else is always there.
 
 **Setting up**
 
 | Request | Answer, besides `ok` |
 |---|---|
-| `{"op":"setup","people":["alice"],"agents":["ada","bo"],"channels":{"general":["ada","bo"]}}` Always first, once. The first of the people is the owner. People are members of every channel, agents of those that list them. | |
+| `{"op":"setup","people":["alice"],"agents":["ada","bo"],"channels":{"general":["ada","bo"]},["slots":1]}` Always first, once. The first of the people is the owner. People are members of every channel, agents of those that list them. All agents are on one machine. `slots`: how many turns in Tasks it runs at once (SESSIONS 4); without it, as many as there are. | |
 | `{"op":"watch","agent":"ada","channel":"general","on":true}` `false` stops it. | |
 | `{"op":"follow","agent":"ada","thread":"<root id>","on":false}` `true` starts again. | |
 
@@ -70,7 +70,19 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 | Request | Answer, besides `ok` |
 |---|---|
 | `{"op":"wakes"}` | `turns` |
-| `{"op":"end","turn":"<id>","ok":true}` The turn ended well; `false`: it failed. | |
+| `{"op":"end","turn":"<id>","ok":true,["untaken":["<message id>"]]}` The machine says that the turn ended well; `false`: that it failed. `untaken`: messages the turn was handed after it had begun, and never took (SESSIONS 3). Those you hold for the next turn anyway need nothing. | |
+| `{"op":"lose","which":"<turn id>"}` The machine came back without that turn (SESSIONS 3). The others go on. | |
+| `{"op":"stop","by":"alice","which":"<turn id>"}` Stops the turn (SESSIONS 5). | |
+| `{"op":"forget","agent":"ada"}` The agent program has none of the agent's sessions any more. Its memory is untouched. | |
+
+`end` and `lose` can come for a turn that has ended already. Then nothing changes, and you may answer that it is refused.
+
+**Memory** (SESSIONS 9)
+
+| Request | Answer, besides `ok` |
+|---|---|
+| `{"op":"write_memory","by":"alice","agent":"ada","file":"main","text":"…"}` Replaces the whole file. `main` is the main file, whatever you call it; notes are given as `notes/<name>.md`. A turn of `ada` writes as its agent program would, straight into the agent's directory. | |
+| `{"op":"read_memory","by":"alice","agent":"ada","file":"main"}` | `text`: the whole file. To a person also `versions`: `[{"by":"ada","text":"…"}, …]`, every version of that file, in any order |
 
 `not_woken` lists the handles of the agents the hop limit kept from being woken by this request. An empty list may be left out.
 
@@ -113,7 +125,8 @@ Starts every turn that can start now, and answers with them:
 
 ```json
 {"ok": true, "turns": [
-  {"turn": "t7", "agent": "ada", "in": {"channel": "general"}, "hop": 0, "why": ["mention"], "messages": ["m3"]}
+  {"turn": "t7", "agent": "ada", "in": {"channel": "general"}, "hop": 0, "why": ["mention"], "messages": ["m3"],
+   "session": "s2", "input": "…"}
 ]}
 ```
 
@@ -122,6 +135,9 @@ Starts every turn that can start now, and answers with them:
 - `why` lists the reasons of the calls the turn is given, each once, in any order.
 - `messages` lists the ids of the messages that call on the agent and are given to the turn: only those that `send` answered with. Leave out what else the turn is shown, and texts that came with a change to a Task, such as a brief.
 - The turn has then seen what it was given, briefs and texts of a reopening included (CONVERSATIONS 4).
-- Every turn is reported once. A turn goes on until `end`, also across a restart.
-- If you hand a call into a turn under way, report that turn again, with the same `turn`, the `hop` it has now, and in `why` and `messages` only what is new. If you hold it for the next turn, that is fine too: the checks take both. A call with a higher hop has to be held (WAKING 7).
+- `session` is the id of the session the turn is in. The driver makes these ids up, as an agent program would. The same id means that the model still has before it what earlier turns with that id were given and did. A driver that begins a new session for every turn is right as well (SESSIONS 6).
+- `input` is the whole text the agent program would be handed, letter by letter: memory, how the Task stands, why it was woken, the messages. Not the standing instructions. The checks look for words in it that a person or an agent wrote, without regard to case, and never for your own.
+- Every turn is reported once. A turn goes on until `end`, `lose` or `stop`, also across a restart.
+- If you hand a call into a turn under way, report that turn again, with the same `turn` and `session`, the `hop` it has now, and in `why`, `messages` and `input` only what is new. If you hold it for the next turn, that is fine too: the checks take both. A call with a higher hop has to be held (WAKING 7).
 - Take any wait of yours before a failed turn is tried again as over.
+- More turns than `slots` allows are not started. They come with a later `wakes`, when there is room.
