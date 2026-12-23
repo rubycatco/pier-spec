@@ -33,7 +33,7 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 | `{"op":"watch","agent":"ada","channel":"general","on":true}` `false` stops it. | |
 | `{"op":"follow","agent":"ada","thread":"<root id>","on":false}` `true` starts again. | |
 | `{"op":"read","turn":"<id>","in":<place>}` The turn reads everything there. | |
-| `{"op":"create_task","by":"alice","title":"…","assignee":"ada","brief":"…","needs":["<task id>"]}` The last three may be left out. | `id`, `not_woken` |
+| `{"op":"create_task","by":"alice","title":"…","assignee":"ada","brief":"…","needs":["<task id>"]}` `assignee`, `brief` and `needs` may be left out; everything else in this table is always there. | `id`, `not_woken` |
 | `{"op":"assign","by":"alice","task":"<id>","to":"bo"}` | `not_woken` |
 | `{"op":"ask","turn":"<id>","task":"<id>","of":"bo","text":"…"}` `of` is a person or an agent. | `not_woken` |
 | `{"op":"answer","by":"alice","task":"<id>","text":"…"}` | `not_woken` |

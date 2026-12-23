@@ -103,5 +103,17 @@
       {"op":"send","by":"alice","to":{"channel":"general"},"text":"`@bo` is only an example. @ada, try `send @bo`","as":"m1"},
       {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
     ]
+  },
+  {
+    "name": "what stands right before the at sign is looked at as written, Markdown marks included",
+    "spec": "4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"_@ada_ and __@ada__"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"*@ada* please","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"]}]}
+    ]
   }
 ]

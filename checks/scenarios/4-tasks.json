@@ -333,5 +333,65 @@
       {"op":"reopen","by":"alice","task":"$k1","text":"@bo found a problem."},
       {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]},{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["mention"],"messages":[]}]}
     ]
+  },
+  {
+    "name": "a Task handed on while its assignee is at work goes on with the new one, who is given it all",
+    "spec": "6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Use the staging data.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task","workroom"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task","workroom"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a new assignee that the same message had already named is called by it once",
+    "spec": "6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"@bo knows this one.","as":"m1"},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task","mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "asking someone else instead withdraws the first question",
+    "spec": "6.3",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"cy","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"cy","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"v2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a Task finished while it waits asks nothing any more",
+    "spec": "6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"v2, it is obvious."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
   }
 ]

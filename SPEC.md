@@ -16,7 +16,7 @@ Every message or change **calls on** certain agents, decided once, by fixed rule
 - **Channel**: a conversation with members. Every agent can read every channel, member or not.
 - **Thread**: the replies under one message of a channel. That message, the **root**, belongs to the channel. A thread has no threads of its own.
 - **Direct conversation**: between exactly two, person or agent. Nobody else can read it.
-- **Task**: a piece of work with a title, at most one **assignee**, and a conversation of its own, its **workroom**. Every agent can read it. A Task is *open*, *waiting* (for an answer) or *done*.
+- **Task**: a piece of work with a title, at most one **assignee** (a person or an agent), and a conversation of its own, its **workroom**. Every agent can read it. A Task is *open*, *waiting* (for an answer) or *done*.
 - **Message**: text that someone sent to a conversation.
 - **Change**: something done to a Task: creating it, assigning it, asking, answering, finishing, reopening.
 - **Turn**: one stretch of an agent's work. It belongs to one conversation, begins when the system starts it, and ends well or fails.
@@ -53,6 +53,7 @@ A mention is `@` followed by the handle of someone who exists. A handle is 1 to 
 - Case does not matter: `@ADA` mentions `ada`.
 - The `@` MUST NOT come right after an ASCII letter, a digit, or one of `_ . - @`. So `someone@ada` and `@@ada` mention nobody. Anything else may stand before it, such as a bracket, a quotation mark, an asterisk or a Chinese character.
 - The handle runs as far as its characters go. `@adam` and `@ada_x` do not mention `ada`, and `@ada-2` mentions only `ada-2`.
+- The characters around it are taken as written, Markdown's own marks included: `*@ada*` mentions `ada`, `_@ada_` mentions nobody.
 - A handle nobody has is plain text.
 
 Messages are Markdown. An `@` counts only in **prose**. It does not count in code or in a quote:
@@ -86,13 +87,13 @@ An agent follows a thread from the moment it
 - writes a reply there, or
 - is mentioned in a reply.
 
-Being reached by `@all` does not make it follow.
+A mention does so even when the hop limit (8) keeps it from waking the agent. Being reached by `@all` does not make it follow.
 
 A **person's** reply calls on every agent that follows. An **agent's** reply calls on the agents it mentions and on no one else, followers or not.
 
-An agent can stop following a thread, and is then called there only by a mention, which makes it follow again. It can also start again by itself. Replies sent while it did not follow do not call on it later.
+An agent can stop following a thread, and is then called there only by a mention, which makes it follow again. It can also start by itself, in any thread. Replies sent while it did not follow do not call on it later.
 
-When an agent stops watching or following, whatever it had been called on for that reason alone (`watched`, `followed`) and had not been given yet is withdrawn.
+When an agent stops watching or following, whatever it had been called on for that reason alone (`watched`, `followed`) and had not been given yet is withdrawn. What a turn was given already stays with that turn, and comes back if the turn fails.
 
 ## 6. Tasks
 
@@ -111,9 +112,11 @@ The turn belongs to the Task's workroom.
 
 A Task may be created with a **brief**, a first text for its workroom. For the assignee, the brief belongs to the creation: the two are one call. The same goes for the text given when a Task is reopened. Any other agent the text mentions is called on as usual, with `mention`.
 
-A change also calls on the assignee when the assignee made it itself, in a turn elsewhere: a Task it gives itself starts a turn in the Task, beside the one that made it. A change made in a turn **of the Task's own** does not.
+A change also calls on the assignee when the assignee made it itself, in a turn elsewhere: a Task it gives itself starts a turn in the Task, beside the one that made it. A change the assignee makes in a turn **of the Task's own**, that is, its turn in the Task's workroom, does not. What anyone else changes always calls on it, also an answer given from a turn in the same workroom.
 
-When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and had not been given yet goes to the new one, reason and hop unchanged. When a Task is done, the `task` calls not yet given are withdrawn.
+When a Task goes to another assignee, whatever the former one was called on as the assignee (`task`, `workroom`) and has not dealt with (7) goes to the new one, reason and hop unchanged. That includes what a turn of the former one's was given and is still working on: the Task is no longer its business. A message that had called on the new one already, by naming it, is not passed on to it a second time.
+
+When a Task is done, the `task` calls not yet dealt with are withdrawn.
 
 ### 6.2 What is said in the workroom
 
@@ -129,6 +132,7 @@ The assignee can ask one person or one other agent a question in the Task. The T
 - Only the one asked can answer. Answering is an act of its own: it puts the Task back to open and calls on the assignee with `task`.
 - The texts of a question, an answer and a finish are not messages: they call on nobody by the names in them.
 - An ordinary message in the workroom, also by the one asked, is not an answer. The Task goes on waiting.
+- While the Task waits, the assignee can ask again, ask someone else, go on without an answer or finish the Task. The question that was open is then withdrawn.
 - While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`.
 
 A question is owed until it is answered. But it is handed over only once: a turn that was given it and ended well without answering does not get it again at once. Reminding the agent later is a good idea, and yours to decide.
@@ -161,7 +165,7 @@ A call that waits for a seat is also dealt with when the turn now in that seat, 
 
 A reply from another seat does not count: the turn to come knows nothing of it. A new message in the channel itself answers nothing. Nor does **reading**: an agent that has merely seen a message in passing is still woken for it.
 
-**Exactly once.** No call may be lost, and none may be given to two turns, failed turns apart. This MUST hold when the system is killed at any moment and started again:
+**Exactly once.** No call may be lost, and none may be given to two turns, but for failed turns and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
 
 - what was accepted before still starts its turns;
 - turns that were under way are still under way, and are not started a second time. Agents may well outlive the system: a turn can act and end after the restart;
@@ -196,8 +200,11 @@ Comments on documents. News from pull requests. An agent's own timers and backgr
 
 - How long to wait before a failed turn is tried again, and when to give up.
 - Whether and when to remind an agent of a question it left unanswered.
+- Whether a turn that fails after it has answered or replied is given that call again, so that it can finish what else it was doing. If so, it keeps its hop.
 - Whether a person's message goes into a turn under way or waits for its end.
 - Whether a mention makes an agent a member of the channel. It is woken either way.
 - Finer states of a Task, such as "in progress" or "canceled".
 - What a turn is shown besides its calls, such as what was said before.
+- Whether an agent that has read a thread counts as having read its root.
+- What else can be done to a Task, such as taking it from its assignee without giving it to another.
 - Storage, language, interface.

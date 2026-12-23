@@ -266,5 +266,31 @@
       {"op":"end","turn":"$t4","ok":true},
       {"wakes":[]}
     ]
+  },
+  {
+    "name": "an agent whose mention the hop limit held back follows the thread all the same",
+    "spec": "5.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m0"},
+      {"op":"send","by":"alice","to":{"thread":"$m0"},"text":"@ada start","as":"a0"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m0"},"hop":0,"why":["mention"],"messages":["$a0"],"as":"t0"}]},
+      {"op":"send","turn":"$t0","to":{"direct":"bo"},"text":"1","as":"m1"},
+      {"op":"end","turn":"$t0","ok":true},
+      {"wakes":[{"agent":"bo","in":{"direct":"ada"},"hop":1,"why":["direct"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"direct":"ada"},"text":"2","as":"m2"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"direct":"bo"},"hop":2,"why":["direct"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"send","turn":"$t2","to":{"direct":"bo"},"text":"3","as":"m3"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"bo","in":{"direct":"ada"},"hop":3,"why":["direct"],"messages":["$m3"],"as":"t3"}]},
+      {"op":"follow","agent":"ada","thread":"$m0","on":false},
+      {"op":"send","turn":"$t3","to":{"thread":"$m0"},"text":"@ada see here","not_woken":["ada"]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"thread":"$m0"},"text":"Go on.","as":"m5"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m0"},"hop":0,"why":["followed"],"messages":["$m5"]},{"agent":"bo","in":{"thread":"$m0"},"hop":0,"why":["followed"],"messages":["$m5"]}]}
+    ]
   }
 ]

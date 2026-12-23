@@ -267,5 +267,23 @@
       {"op":"end","turn":"$t2","ok":true},
       {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"]}]}
     ]
+  },
+  {
+    "name": "what a turn was given comes back when it fails, also if the agent stopped following meanwhile",
+    "spec": "7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada one","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"Two.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"follow","agent":"ada","thread":"$m1","on":false},
+      {"op":"end","turn":"$t2","ok":false},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]}
+    ]
   }
 ]
