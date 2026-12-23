@@ -229,6 +229,48 @@
     ]
   },
   {
+    "name": "what was said while an agent was asked is not its business once it has answered",
+    "spec": "6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"bo","as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"},{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"ada","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Mind the old readers.","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"read","turn":"$t2","in":{"task":"$k1"}},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"v2."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":[],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "asking someone else instead lets go of the one asked before",
+    "spec": "6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"bo","as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"},{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"ada","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Mind the old readers.","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"ask","turn":"$t3","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "assigning a Task to the one who has it changes nothing",
     "spec": "6.1",
     "agents": ["ada"],

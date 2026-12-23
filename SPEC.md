@@ -133,7 +133,7 @@ The assignee can ask one person or one other agent a question in the Task. The T
 - The texts of a question, an answer and a finish are not messages: they call on nobody by the names in them.
 - An ordinary message in the workroom, also by the one asked, is not an answer. The Task goes on waiting.
 - While the Task waits, the assignee can ask again, ask someone else, go on without an answer or finish the Task. The question that was open is then withdrawn.
-- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`.
+- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`. Once the Task no longer waits for that agent, however that came about, those of its `asked` calls that are not dealt with are withdrawn.
 
 A question is owed until it is answered. But it is handed over only once: a turn that was given it and ended well without answering does not get it again at once. Reminding the agent later is a good idea, and yours to decide.
 
