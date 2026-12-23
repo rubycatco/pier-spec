@@ -70,10 +70,10 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 | Request | Answer, besides `ok` |
 |---|---|
 | `{"op":"wakes"}` | `turns` |
-| `{"op":"end","turn":"<id>","ok":true,["untaken":["<message id>"]]}` The machine says that the turn ended well; `false`: that it failed. `untaken`: messages the turn was handed after it had begun, and never took (SESSIONS 3). Those you hold for the next turn anyway need nothing. | |
+| `{"op":"end","turn":"<id>","ok":true,["untaken":["<message id>"]]}` The machine says that the turn ended well; `false`: that it failed. `untaken`: messages the turn was handed after it had begun, and never took (SESSIONS 3). It has done nothing between being handed them and this. Those you hold for the next turn anyway need nothing. | |
 | `{"op":"lose","which":"<turn id>"}` The machine came back without that turn (SESSIONS 3). The others go on. | |
-| `{"op":"stop","by":"alice","which":"<turn id>"}` Stops the turn (SESSIONS 5). | |
-| `{"op":"forget","agent":"ada"}` The agent program has none of the agent's sessions any more. Its memory is untouched. | |
+| `{"op":"stop","by":"alice","which":"<turn id>",["untaken":["<message id>"]]}` Stops the turn (SESSIONS 5). `untaken`: as with `end`; the machine had not said yet that they were taken. | |
+| `{"op":"forget","agent":"ada"}` The agent program has none of the agent's sessions any more. Comes only between its turns. Its memory is untouched. | |
 
 `end` and `lose` can come for a turn that has ended already. Then nothing changes, and you may answer that it is refused.
 

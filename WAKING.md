@@ -177,7 +177,7 @@ A call that waits for a seat is also dealt with when the turn now in that seat, 
 
 Such a reply deals with every call there whose message the turn had seen, and with none that came later or that only a turn in another seat has seen. One that was held back (CONVERSATIONS 5) deals with nothing. It never answers a question (6.3). A reply from another seat does not count: the turn to come knows nothing of it. A new message in the channel itself deals with nothing. Nor does **reading**: an agent that has merely seen a message in passing is still woken for it.
 
-**Exactly once.** No call may be lost, and none may be given to two turns, but for turns that failed or were lost and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
+**Exactly once.** No call may be lost, and none may be given to two turns, but for turns that failed, were lost or ran out (SESSIONS 2) and Tasks that went to someone else. This MUST hold when the system is killed at any moment and started again:
 
 - what was accepted before still starts its turns;
 - turns that were under way are still under way, and are not started a second time. Agents may well outlive the system: a turn can act and end after the restart;
@@ -218,7 +218,7 @@ Comments on documents. News from pull requests. An agent's own timers and backgr
 
 - How long to wait before a failed turn is tried again, and when to give up.
 - Whether and when to remind an agent of a question it left unanswered.
-- Whether a turn that fails after it has answered or replied is given that call again, so that it can finish what else it was doing. If so, it keeps its hop.
+- Whether, after a turn that answered or replied and then did not end well, that call is given again, so that the rest of the work gets done too. If so, it keeps its hop.
 - Whether a person's message goes into a turn under way or waits for its end.
 - Whether a mention makes an agent a member of the channel. It is woken either way.
 - What a turn is shown besides its calls, such as what was said before.

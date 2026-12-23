@@ -48,6 +48,8 @@ In a session that works on a Task, also:
 
 > Add `--on approval` when you need a yes before you act, and say in that first line what a yes lets you do, such as "May I merge PR #81 (`<link>`)? Approve and I merge it".
 
+(Pier's agents end their turn after that without being told. If yours wait in a loop, add: "Then end your turn: the answer comes to you in a new one.")
+
 > When you finish, close it with `pier task done T-42 "what you found or changed"`. Lead the result with one short sentence on what the reader can now do or what you found. Include any action they need to take or limit that matters.
 
 ## 2. At the start of a turn: why it was woken
@@ -170,7 +172,7 @@ From message [12] in #general by @alice:
 </pier-task>
 ```
 
-While it waits, a line says for what and for whom. Once it has ended, one gives the result. What people wrote is set off, so that it cannot pass for the system's own words.
+While it waits, a line says for what and for whom. Once it has ended, one gives the result. "Needs first" names only what the agent can see (TASKS 6). What people wrote is set off, so that it cannot pass for the system's own words.
 
 ## 9. When a change to a Task is refused
 
@@ -263,4 +265,4 @@ To an agent that still wants to send or change something when its turn was lost,
 
 > Run `<id>` is no longer live. Stop working: nothing further from this Run will be accepted.
 
-("Run" is Pier's word for the program at work, SESSIONS 1.)
+("Run" is Pier's word for the program at work, SESSIONS 1. The `<why>` that people see is one short line: what a program says when it fails may quote what the agent was reading.)

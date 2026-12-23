@@ -65,6 +65,22 @@
     ]
   },
   {
+    "name": "what was handed to a turn and not taken before it was stopped still wakes the agent",
+    "spec": "SESSIONS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Leave that and check the backups.","as":"m1"},
+      {"any":true},
+      {"op":"stop","by":"alice","which":"$t1","untaken":["$m1"]},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "stopping the one that was asked leaves the question open",
     "spec": "SESSIONS 5",
     "agents": ["ada","bo"],

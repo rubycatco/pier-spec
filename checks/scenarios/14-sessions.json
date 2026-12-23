@@ -61,6 +61,23 @@
     ]
   },
   {
+    "name": "what an agent saw in the workroom of a private Task is not in its other sessions",
+    "spec": "SESSIONS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"bob","to":{"direct":"ada"},"text":"The importer loses rows for the client Heron.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"bob"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"create_task","turn":"$t1","title":"Find the lost rows","assignee":"ada","from":"$m0","as":"k1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada what is new?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t3","apart":["$t1","$t2"],"lacks":["Heron"]}]}
+    ]
+  },
+  {
     "name": "a new session is told what was approved, in the words of the request",
     "spec": "SESSIONS 7",
     "agents": ["ada"],
@@ -73,6 +90,21 @@
       {"op":"forget","agent":"ada"},
       {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"text":"Only after the backup."},
       {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2","apart":["$t1"],"tells":["Fix the importer","May I drop the table orders_old?","Only after the backup."]}]}
+    ]
+  },
+  {
+    "name": "a session hears what changed in its Task meanwhile, though the change woke nobody",
+    "spec": "SESSIONS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"cancel","by":"alice","task":"$k1","text":"The importer is being replaced."},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"How far did you get?","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t2","tells":["The importer is being replaced.","How far did you get?"]}]}
     ]
   },
   {

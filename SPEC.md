@@ -36,7 +36,7 @@ flowchart LR
 | **Runner** | One on each machine that runs agents. Starts the agent program, hands it what the server says, reports how its turns end |
 | **Agent program** | Runs the model and its tools. You do not build it but connect one there is (SESSIONS 8) |
 | **Command line** | The one way an agent acts: read, send, make a Task, ask, answer, finish. It knows which turn it is called from |
-| **Page** | Where people read, write, answer and approve |
+| **Page** | Where people read, write and give Tasks. Where they answer and approve, each on the very words they are shown (TASKS 4). Where the owner sees which turns are under way and stops one, and reads and corrects an agent's memory |
 
 How many processes that makes is yours to decide. The checks see one.
 
