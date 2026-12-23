@@ -104,7 +104,7 @@ When something elsewhere calls on it, a notice goes into the turn, without the m
 
 > [Pier inbox notice] New message from `<sender>` in `<conversation>`, mentioning you: pier read '`<conversation>`' --unread (answer it now, or leave it: Pier wakes you there for it after this turn)
 
-", mentioning you" is there only when the message does, and the part in brackets only for a person's message. The notice changes nothing in what the agent is owed. A turn in another seat gets it too, but what it replies there does not deal with the call (SPEC 7).
+", mentioning you" is there only when the message does, and the part in brackets only for a person's message. The notice changes nothing in what the agent is owed. A turn in another seat gets it too, but what it replies there does not deal with the call (WAKING 7).
 
 ## 6. In the answer to what it sent
 

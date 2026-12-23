@@ -206,6 +206,29 @@
     ]
   },
   {
+    "name": "the same request made again is a new one, which the old card does not approve",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q1"},
+      {"op":"withdraw","turn":"$t1","task":"$k1"},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge it?","as":"q2"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"finish","by":"alice","task":"$k1","text":"Done."},
+      {"op":"reopen","by":"alice","task":"$k1","text":"Once more."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"request","turn":"$t2","task":"$k1","text":"May I merge it?","as":"q3"},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q1","approve":true,"refused":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":true,"refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","decisions":[]}},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q3","approve":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","decisions":[{"approved":true}]}}
+    ]
+  },
+  {
     "name": "a question is not a request: approving it is refused",
     "spec": "TASKS 4",
     "agents": ["ada"],

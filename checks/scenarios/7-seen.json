@@ -213,6 +213,53 @@
     ]
   },
   {
+    "name": "being shown what it missed counts as seeing, also after the server's death",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One.","as":"m1"},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","check":true,"held":["$m1"]},
+      {"crash":true},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Hello.","as":"m2","check":true},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"kind":"message","by":"alice","text":"One.","id":"$m1"},{"kind":"message","by":"ada","text":"Hello.","id":"$m2"}]}
+    ]
+  },
+  {
+    "name": "what a turn in another seat has seen is not dealt with by a reply from this one",
+    "spec": "WAKING 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada is it green?","as":"m1"},
+      {"op":"read","turn":"$t2","in":{"channel":"general"}},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"Busy just now."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "a text that comes with a change to a Task is not held back",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Hm, wait.","as":"m1"},
+      {"op":"reopen","turn":"$t1","task":"$k1","text":"Not finished after all."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","assignee":"ada"}},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"I go on.","check":true,"held":["$m1"]}
+    ]
+  },
+  {
     "name": "what a person has read is not new to them, whatever others have read",
     "spec": "CONVERSATIONS 6",
     "people": ["alice","bob","carl"],

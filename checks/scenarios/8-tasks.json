@@ -142,6 +142,71 @@
     ]
   },
   {
+    "name": "dropping a canceled need hands over the Task when the others are done",
+    "spec": "TASKS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","as":"k0"},
+      {"op":"create_task","by":"alice","title":"Two","as":"k2"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","needs":["$k0","$k2"],"as":"k1"},
+      {"op":"finish","by":"alice","task":"$k0","text":"Done."},
+      {"op":"cancel","by":"alice","task":"$k2","text":"No longer wanted."},
+      {"wakes":[]},
+      {"op":"drop_need","by":"alice","task":"$k1","need":"$k2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "what was said while an agent was asked reaches it when it gets the Task instead",
+    "spec": "WAKING 6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Do not publish yet.","as":"m1"},
+      {"op":"withdraw","turn":"$t1","task":"$k1"},
+      {"op":"assign","turn":"$t1","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task","workroom"],"messages":["$m1"]}]}
+    ]
+  },
+  {
+    "name": "what was said while an agent was asked reaches it once when it is given the Task",
+    "spec": "WAKING 6.1",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Do not publish yet.","as":"m1"},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"drain":true},
+      {"given":{"agent":"bo","message":"$m1","times":1}},
+      {"given":{"agent":"ada","message":"$m1","times":0}}
+    ]
+  },
+  {
+    "name": "two turns that both go on do not keep waking each other",
+    "spec": "WAKING 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"@bo v1 or v2?","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"v1, I think.","as":"m2"},
+      {"wakes":[]},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"@bo sure?","as":"m3"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["workroom"],"messages":["$m2"]}]}
+    ]
+  },
+  {
     "name": "dropping one need of two leaves the Task held up",
     "spec": "TASKS 6",
     "agents": ["ada"],

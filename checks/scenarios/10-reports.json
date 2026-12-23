@@ -164,6 +164,38 @@
     ]
   },
   {
+    "name": "each question to a person is reported, also one that replaces another",
+    "spec": "TASKS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","from":"$m1","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip them or fail?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Shall I skip them?"},
+      {"op":"read","by":"alice","in":{"thread":"$m1"},"shows":[{"kind":"report","task":"$k1","state":"waiting","text":"Skip them or fail?"},{"kind":"report","task":"$k1","state":"waiting","text":"Shall I skip them?"}]}
+    ]
+  },
+  {
+    "name": "a report holds back everyone but the one whose change it tells of, each report anew",
+    "spec": "CONVERSATIONS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Have it fixed.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"create_task","turn":"$t1","title":"Fix the importer","assignee":"bo","from":"$m1","as":"k1"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"ask","turn":"$t2","task":"$k1","of":"alice","text":"Skip them or fail?"},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"bo is on it.","check":true,"held":["$k1"]},
+      {"op":"send","turn":"$t2","to":{"thread":"$m1"},"text":"I asked in the Task.","as":"m3","check":true},
+      {"op":"cancel","by":"alice","task":"$k1","text":"Not needed."},
+      {"op":"send","turn":"$t1","to":{"thread":"$m1"},"text":"bo is on it.","check":true,"held":["$k1","$m3"]}
+    ]
+  },
+  {
     "name": "a report is new to a person until they read it",
     "spec": "CONVERSATIONS 6",
     "agents": ["ada"],

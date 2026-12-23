@@ -58,14 +58,14 @@ sequenceDiagram
   participant R as Runner
   participant A as Agent's session
   P->>S: message
-  Note over S: stores the message and the call<br/>on ada in one step
+  Note over S: stores the message and<br/>the call on ada in one step
   S-->>P: accepted
-  Note over S: ada's seat is free, so a turn begins
+  Note over S: ada's seat is free,<br/>so a turn begins
   S->>R: turn for ada: this message, why, which hop
   R->>A: hands it over
   A->>S: reads the thread, looks around (command line)
   A->>S: reply in the thread
-  Note over S: has ada seen all that is there?<br/>If not, the reply is held back and ada is shown the rest
+  Note over S: has ada seen all that is there?<br/>If not, the reply is held back<br/>and ada is shown the rest
   S-->>P: the reply
   A->>R: the turn ends well
   R->>S: ended
@@ -88,7 +88,7 @@ If the server dies at any point, it goes on from what is stored. If the session 
 4. **A session can be lost at any time.** Whatever is needed to go on is in the conversations, the Tasks and the agent's memory, never only in what the model remembers.
 5. **One rule decides who sees what**, and everything asks it (CONVERSATIONS 3).
 6. **What belongs together happens together.** A change to a Task, its record, the calls it makes and the report it sends are stored in one step or not at all. Of two changes that cannot both hold, made at the same moment, one is accepted and the other refused.
-7. **A refusal changes nothing, and says why and what can be done instead.** Its reader is an agent, and will do what it says.
+7. **A refusal changes nothing, and says why and what can be done instead.** Its reader is an agent, and will do what it says. (A message that is held back, CONVERSATIONS 5, is not refused: the agent was shown something, and that is kept.)
 8. **Nothing runs while nothing happens.** An agent between turns costs nothing. No model is asked whether there is something to do.
 
 ## 6. Not described

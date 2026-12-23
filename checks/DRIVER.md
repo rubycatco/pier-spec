@@ -55,7 +55,7 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 | `{"op":"assign","by":"alice","task":"<id>","to":"bo"}` Also how an agent takes a Task: `to` is itself. | `not_woken` |
 | `{"op":"ask","turn":"<id>","task":"<id>","of":"bo","text":"…"}` `of` is a person or an agent. | `id` of the question, `not_woken` |
 | `{"op":"request","turn":"<id>","task":"<id>","text":"…"}` Requests the owner's approval. | `id` of the request |
-| `{"op":"answer","by":"alice","task":"<id>",["question":"<id>"],"text":"…"}` Without `question`, it is for the one the Task waits for now. | `not_woken` |
+| `{"op":"answer","by":"alice","task":"<id>",["question":"<id>"],"text":"…"}` Without `question`, the made-up person has the current one before them. For the checks only: what you build for use has to say which one (TASKS 4). | `not_woken` |
 | `{"op":"decide","by":"alice","task":"<id>","request":"<id>","approve":true,["text":"…"]}` `false` declines. `text` is the note. | `not_woken` |
 | `{"op":"withdraw","by":"alice","task":"<id>"}` Takes back what the Task asks. | `not_woken` |
 | `{"op":"finish","turn":"<id>","task":"<id>","text":"…"}` The Task is done. | `not_woken` |
@@ -74,7 +74,7 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 
 `not_woken` lists the handles of the agents the hop limit kept from being woken by this request. An empty list may be left out.
 
-`held` lists what the turn had not seen: the id of each message, and for a report the id of its Task. The answer is `"ok": true` with `held` and without `id`, and nothing has been stored.
+`held` lists what the turn had not seen: the id of each message, and for a report the id of its Task, though each report counts by itself. The answer is `"ok": true` with `held` and without `id`, and the message has not been stored.
 
 ## `read` and `new`
 
@@ -88,7 +88,7 @@ Whoever acts is given as `"by": "<handle of a person>"` or `"turn": "<id of a tu
 ]}
 ```
 
-- A brief, and the text a Task is reopened with, are messages.
+- A brief, and the text a Task is reopened with, are messages. The checks do not mind whether they come before or after the event of the same change.
 - The `state` of a report is `created`, `waiting`, `done` or `canceled`. Its `text`, like that of an event, has to contain the words that were given with the change: the question, the answer, the request, the note, the result. What else it says is up to you. The event of a Task given to someone names them.
 - A thread nobody has replied to yet has no items.
 - `ids` in the answer to `new` lists messages by id and reports by the id of their Task, those by others at least. Leave out events.
@@ -123,5 +123,5 @@ Starts every turn that can start now, and answers with them:
 - `messages` lists the ids of the messages that call on the agent and are given to the turn: only those that `send` answered with. Leave out what else the turn is shown, and texts that came with a change to a Task, such as a brief.
 - The turn has then seen what it was given, briefs and texts of a reopening included (CONVERSATIONS 4).
 - Every turn is reported once. A turn goes on until `end`, also across a restart.
-- If you hand a call into a turn under way, report that turn again, with the same `turn`, the `hop` it has now, and in `why` and `messages` only what is new. If you hold it for the next turn, that is fine too: the checks take both.
+- If you hand a call into a turn under way, report that turn again, with the same `turn`, the `hop` it has now, and in `why` and `messages` only what is new. If you hold it for the next turn, that is fine too: the checks take both. A call with a higher hop has to be held (WAKING 7).
 - Take any wait of yours before a failed turn is tried again as over.

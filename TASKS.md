@@ -7,7 +7,7 @@ A piece of work that someone answers for: which states it goes through, who may 
 - A **title**, and an id that people and agents can write down (Pier: `T-42`).
 - At most one **assignee**, a person or an agent.
 - A **state** (2).
-- A **workroom**: a conversation of its own. It begins with the **brief**, if there is one: what is wanted, and all that whoever does it needs to know.
+- A **workroom**: a conversation of its own. Its first message is the **brief**, if there is one: what is wanted, and all that whoever does it needs to know.
 - What it **needs** first (6), and where it **comes from** (7), if anywhere.
 - What it waits for, while it waits (4), the decisions made on it (5), and its **result** once it has ended.
 
@@ -15,16 +15,14 @@ A piece of work that someone answers for: which states it goes through, who may 
 
 ```mermaid
 stateDiagram-v2
+  direction LR
+  state "done or canceled" as ended
   [*] --> open: made
   open --> waiting: its assignee asks
-  waiting --> waiting: asks something else
-  waiting --> open: answered, decided or withdrawn
-  open --> done: finished
-  waiting --> done: finished
-  open --> canceled
-  waiting --> canceled
-  done --> open: reopened
-  canceled --> open: reopened
+  waiting --> open: answered, decided, withdrawn
+  waiting --> ended: finished or given up
+  open --> ended: finished or given up
+  ended --> open: reopened
 ```
 
 - **open**: to be done, or being done. It may have no assignee.
@@ -56,9 +54,9 @@ What a change wakes is in WAKING 6.
 
 ## 4. Waiting for an answer
 
-**One thing at a time.** A Task waits for one answer, from one person or one agent, or for one approval. It never waits for its own assignee. When the assignee asks again, that takes the place of what was asked before.
+**One thing at a time.** A Task waits for one answer, from one person or one agent, or for one approval. A question is never put to the Task's own assignee. When the assignee asks again, that takes the place of what was asked before.
 
-**An answer belongs to one question.** Every question and every request for approval has an id. An answer or a decision says which one it is for, and is refused when that is no longer what the Task waits for. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this.
+**An answer belongs to one question.** Every question and every request for approval has an id of its own, which is **never used again**: not when it is asked anew in the same words, not after the Task was reopened. An answer or a decision says which one it is for, and is refused when that is no longer what the Task waits for. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this.
 
 **An answer** puts the Task back to open and calls on the assignee.
 
@@ -66,7 +64,9 @@ What a change wakes is in WAKING 6.
 
 **A message is not an answer.** People and agents can talk in the workroom while the Task waits, the one asked included. It goes on waiting (WAKING 6.3).
 
-**When the Task changes hands**, the question stands, and the answer calls on the new assignee. Whether it keeps its id or is asked anew under another is yours to decide. If the new assignee is the one that was asked, nobody is left to answer: withdraw the question, or put it to the owner instead.
+**When the Task changes hands**, the question stands, and the answer calls on the new assignee. Whether it keeps its id or is asked anew under another, in the new assignee's name, is yours to decide. If the new assignee is the one that was asked, nobody is left to answer: withdraw the question or, if the owner can see the Task, put it to them instead.
+
+The same goes for a request for approval. An approval is given to the Task, for what its text says: whoever has the Task by then may do that, and nothing more. If yours are meant for one agent alone, withdraw the request when the Task changes hands.
 
 **Everyone can list what waits for them**: the Tasks that wait for their answer or approval.
 
@@ -77,22 +77,23 @@ For what must not happen without a person's yes: merging, deploying, deleting fo
 - The assignee requests it, with a text that says what a yes allows. The Task then waits for the **owner**, and for nobody else. If the owner cannot see the Task, the request is refused.
 - The owner **approves** or **declines**, with a note or without. Both put the Task back to open and call on the assignee, who goes on or finds another way.
 - **Nothing else is an approval**: not a message, not even the owner's "yes, go ahead" in the workroom; not an answer to a question; not withdrawing the request, handing the Task on or ending it.
-- Every decision is **recorded** for good, with the Task: the text of the request, who asked, who decided, what, when, and the note.
+- Every decision is **recorded** for good, with the Task: the request and its text, in whose name it was asked, who decided, what, when, and the note.
 - Checking that the request is still the one asked, and that it is the owner who decides, and storing the decision, the state and the call are one step. A second decision on the same request is refused.
 - A Task it needs may have been reopened in the meantime (6). The decision counts all the same, and so does an answer.
 
-The owner may want to talk first. If you let them reply to a request in words, that is no approval either: the Task goes back to open, nothing is recorded as a decision, and the assignee is told that nothing was approved.
+The owner may want to talk first. A message in the workroom leaves the Task waiting (4). If you also let them **reply** to a request in words, that is an act of its own, which names the request like a decision does. It is no approval either: the Task goes back to open, nothing is recorded as a decision, and the assignee is told that nothing was approved.
 
 An approval is a promise between the agent and the owner. The system records it. It cannot stop an agent that acts without one. What really must not happen belongs behind credentials the agent does not have.
 
 ## 6. Needing other Tasks
 
-A Task can be made with other Tasks it needs first. Whoever makes it must be able to see them.
+A Task can be made with other Tasks it needs first. Whoever makes it must be able to see them. Someone who sees the Task but not one that it needs may learn that something holds it up, and nothing of what that is. Dropping such a need is for someone who sees both.
 
 - It is **held up** while any of them is not done. A canceled one was not done: it holds up until it is reopened and done, or no longer needed.
 - One that was done and is reopened holds up again a Task whose assignee has not begun yet. Whether it also holds up one that is under way is yours to decide. Either way, nothing that was asked in it is lost or refused for that.
 - This is worked out when it matters, not stored as a state.
-- A need can be dropped later, with the same rights as finishing the Task. If nothing else holds the Task up then, its calls are handed over (WAKING 6.4).
+- It keeps the assignee from being set to work. Whether it also keeps anyone from finishing the Task is yours to decide. It can always be canceled.
+- A need can be dropped later, with the same rights as finishing the Task. If that was the last thing that held the Task up, its calls are handed over (WAKING 6.4). Dropping one that was done already hands over nothing.
 - Whether needs can be added later is yours to decide. If they can, one that closes a circle MUST be refused, also when two that each make half of it come at the same moment. Tasks in a circle would wait for each other for good.
 
 What it does to waking is in WAKING 6.4.
@@ -105,12 +106,12 @@ A Task can be made **from a message** that its maker can see. Then:
 - The Task **reports** back:
   - for a message in the channel itself, in the thread under it, which begins with the report if it had none;
   - for any other, in the conversation the message is in.
-- It reports when it begins to **wait for a person**, with the question or request, and when it has **ended**, with how and the result. It SHOULD report that it was made, with its id, so that whoever asked can find it.
+- It reports when it begins to **wait for a person**, with the question or request, and when it has **ended**, with how and the result. Each new question or request to a person is reported, also one that takes the place of another. It SHOULD report that it was made, with its id, so that whoever asked can find it.
 - It does not report what it asks an agent, answers, decisions, a change of assignee or that it was reopened. That is between those at work on it.
 
 A report is an entry of its own kind, added at the end like any other. An earlier one is never changed. It calls on nobody: not on those who follow the thread, not on the other one in a direct conversation. The people there find it new.
 
-A Task made from no message is seen by everyone, unless you decide otherwise.
+A Task made from no message is seen by everyone.
 
 ## 8. The record in the workroom
 
@@ -124,6 +125,8 @@ Whoever reads the workroom from the start MUST be able to tell from it what was 
 - Waiting for something outside the system, such as a vendor, that nobody can answer. The assignee or a person takes it out of that state again.
 - Whether a person can ask or request approval in a Task, and in whose name.
 - Ready answers to choose from.
+- Whether withdrawing names the question too, so that someone with an old page does not take back a newer one.
+- Private Tasks that were made from no message. If you add them, CONVERSATIONS 3 covers them like all else.
 - Whether someone can take a Task from its assignee without giving it to another.
 - What else has to be true before a Task can be done, such as its pull request being merged.
 - Whether a Task that nothing would bring its assignee back to is noticed, and who is told.

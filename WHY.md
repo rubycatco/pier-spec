@@ -42,6 +42,8 @@ A yes in a conversation does not count, because nobody can say what it was a yes
 
 *TASKS 4.* A person answers from a card on their phone, sometimes an hour after it was shown. By then the agent may have asked something else. An answer to the wrong question is confusing. An approval of the wrong request deletes the wrong table.
 
+So an id is good for one question only. If a Task simply numbered what it asks now, a request that was withdrawn and made again would wake up the old card. And the id has to come from what the person was shown: a command that looks up the current one when they answer has checked nothing.
+
 ## One question at a time
 
 *TASKS 4.* With several open at once, an answer has to be matched to its question, some stay open for good, and nobody can say in one line what a Task is waiting for. Several questions to the same person go into one text. Two approvals are two decisions, one after the other.
@@ -109,6 +111,12 @@ And it makes nobody follow a thread, or every later reply by a person would wake
 At first it held for everything, Tasks included. But giving a Task or answering a question is deliberate and has one addressee, so changes to Tasks now go four times as far. That is still an end: two agents that ask each other, or make Tasks for each other, stop without a person.
 
 The count has to survive a handover. The first draft of this spec said that a call moves to a Task's new assignee with its hop unchanged, as Pier did. An agent that read only the draft noticed that two agents could then hand one Task back and forth at hop 0 without end. We tried it, and they did.
+
+A later reader found the same hole in a turn that goes on. If what an agent wrote is handed into the other's running turn, that turn still counts from the person who started it, and so does all it says next. So what has come further than the turn waits until the turn has ended.
+
+## What is passed on must arrive
+
+*WAKING 6.1.* A message can call on both the assignee and the one it asks. When the second takes over from the first, passing the call on would tell it twice, so we skipped those it had been called on for already. But when the question goes, so does its call for that reason, and then nobody was left to hear the message. That, too, was found by reading this text, and was so in Pier.
 
 ## The sender hears that nobody was woken
 
