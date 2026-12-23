@@ -2,7 +2,7 @@
 
 The sentences Pier gives its agents about conversations, Tasks, who wakes whom and memory, and when each appears. They are Pier's own words; what concerns features not described here is left out. Wording did more here than we expected: several of these lines were added because agents got a rule wrong without them.
 
-They name Pier's own commands (`pier send`, `pier task`) and its limits of 4 and 16. Put in yours. Text in `<angle brackets>` is filled in.
+They name Pier's own commands (`pier send`, `pier task`) and its limits of 4 and 16. Put in yours. They also name two states that Pier has in place of `open` (TASKS 2): a Task is `todo` until its agent takes it up with `pier task claim`, and then `in_progress`. With `open` alone, leave those out. Text in `<angle brackets>` is filled in.
 
 ## 1. Always there
 

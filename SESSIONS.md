@@ -18,7 +18,7 @@ You need no more than these. (Pier also keeps the program running between the tu
 
 **It begins** when the server records it: with an id that is never used again, its seat and the calls it is given, in one step. Then the server tells the runner, which notes the id on disk before it starts anything, and keeps it until the server has confirmed the turn's end. A turn it has noted already it does not start again.
 
-**While it is under way** the runner sends signs of life. One SHOULD mean that the agent program did something, not merely that the runner is there: a program that hangs would otherwise hold its seat for good. If the program cannot tell you, say that its process is alive, and end a turn that goes on beyond a longer limit of its own.
+**While it is under way** the runner sends signs of life. One SHOULD mean that the agent program did something, not merely that the runner is there: a program that hangs would otherwise hold its seat for good. If the program cannot tell you, say that its process is alive, and end a turn that goes on beyond a longer limit of its own. A server that was away itself has heard of nobody: it SHOULD count the silence from when it is back.
 
 **It ends once**, in one of five ways:
 
@@ -123,7 +123,7 @@ It has to be able to:
 1. **begin a session** in a given directory, with your instructions, your environment variables and an input, without a terminal;
 2. **say that a turn is over**, and whether it went well;
 3. **be ended**, together with everything it started;
-4. **run commands**, which get the environment it was given.
+4. **run commands**, which get the environment it was given, and find your command line. Try that with the real program: one that runs commands in a login shell may set `PATH` anew.
 
 So the least that works is one process for each turn: it gets a directory, an environment, the instructions and the whole input of a new session, and when it exits the turn is over, well or not. A program that stays has to be asked when a turn is over; its process does not tell.
 
