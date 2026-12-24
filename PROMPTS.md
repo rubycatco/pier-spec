@@ -102,17 +102,23 @@ With the question:
 
 > You are asked. Answer with: pier task answer `<Task>` "..." — what you say here otherwise is a question back and leaves the Task waiting.
 
+When the Task asks it several things, the command names one of them, `<Task>`:`<number>`, and this follows:
+
+> It asks you `<n>` things: name each one you answer (`<Task>`:`<number>`, `<Task>`:`<number>`).
+
 When it has not answered some hours later, once:
 
 > `<asked>`, `<Task>` still waits for your answer to [`<number>`]: `<question>`. Read it with pier read `<Task>` --after `<number - 1>` --limit 1, and answer it with pier task answer `<Task>`.
 
 And when that changes nothing, to the assignee, once:
 
-> `<asked>` has not answered [`<number>`], though it was given the question twice. `<Task>` still waits on it: ask again, ask someone else, or go on without it.
+> `<asked>` has not answered [`<number>`], though it was given the question twice. `<Task>` still waits on it: ask again, ask someone else in its place (pier task block `<Task>`:`<number>` --for `<@handle>`), or go on without it.
 
 To the assignee, when the person it asked wrote an ordinary message instead of an answer:
 
 > `<person>` wrote [`<number>`] after `<Task>` asked them. A message is not an answer: `<Task>` still shows as waiting on them. If what they wrote lets you go on, run pier task update `<Task>` --status in_progress before you go on; if it asks you something, reply and leave it waiting.
+
+When the Task asks other things too, "before you go on" is followed by ", which ends everything it asks (`<what is open>`)".
 
 ## 5. While it is at work
 

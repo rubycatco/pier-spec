@@ -206,7 +206,7 @@
       {"op":"end","turn":"$t2","ok":true},
       {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Skip them or fail?"},
       {"op":"assign","by":"alice","task":"$k1","to":"bo"},
-      {"wakes":[]}
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
     ]
   },
   {

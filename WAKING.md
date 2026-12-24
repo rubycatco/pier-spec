@@ -108,7 +108,7 @@ These call on the assignee, with the reason `task`:
 
 - the Task is created with it as the assignee, or later assigned to it;
 - the Task is reopened;
-- what the Task asks is answered, approved or declined, even when a former assignee asked it (6.3);
+- something the Task asks is answered, approved or declined, even when a former assignee asked it, and while other questions are still open (6.3);
 - what the Task asks is withdrawn, so that it goes on without an answer (TASKS 4);
 - the last Task it needed is done, or no longer needed (6.4).
 
@@ -132,14 +132,15 @@ The assignee's own messages there do not, whichever of its turns wrote them.
 
 ### 6.3 Asking
 
-The assignee can ask one person or one other agent a question in the Task, or request an approval. The Task is then waiting (TASKS 4, 5).
+The assignee can ask people and other agents questions in the Task, and request approvals, several at once. The Task is waiting while one of them is open (TASKS 4, 5).
 
 - Asking an agent calls on it, with `question`. Asking a person, or requesting an approval, wakes nobody.
-- Only the one asked can answer. Answering is an act of its own: it puts the Task back to open and calls on the assignee with `task`.
+- Only the one asked can answer. Answering is an act of its own: it ends that question and calls on the assignee with `task`. The other questions stay as they are, and the Task goes on waiting. The answer to the last one puts it back to open.
 - The texts of a question, a request, an answer, a decision and a finish are not messages: they call on nobody by the names in them.
 - An ordinary message in the workroom, also by the one asked, is not an answer. The Task goes on waiting.
-- While the Task waits, the assignee can ask again, ask someone else, go on without an answer or finish the Task. The question that was open is then withdrawn.
-- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`. Once the Task no longer waits for that agent, however that came about, the `asked` calls it has not been given yet are withdrawn.
+- While the Task waits, the assignee can ask someone else too, which leaves what is open. Asking the same one again withdraws the question open to them, unless the assignee says otherwise (TASKS 4). Going on without an answer or finishing the Task withdraws every question.
+- A Task handed on while it waits goes on waiting, and calls on the new assignee all the same. A question to the new assignee itself is withdrawn, and with none left the Task is open again.
+- While the Task waits for an agent, what anyone else writes in the workroom calls on that agent too, with `asked`. Once the Task asks that agent nothing any more, however that came about, the `asked` calls it has not been given yet are withdrawn.
 
 A question is owed until it is answered. But it is handed over only once: a turn that was given it and ended well without answering does not get it again at once, and a later call in that workroom comes without it. Reminding the agent later is a good idea, and yours to decide.
 
@@ -149,7 +150,9 @@ A Task can need other Tasks to be done first. It is **held up** while one of the
 
 (Whether a needed Task that is reopened after the assignee has begun holds it up again is yours to decide, TASKS 6.)
 
-While a Task is held up, **or waiting**, `task` calls are kept and not handed over. They are, together, as soon as it is neither. When the last of the needed Tasks that were not done is done, or dropped, that is itself such a call, one for each Task it releases. It has a hop like any change: whoever finished or dropped that Task caused it. Dropping a need that was done already releases nothing. `question`, `workroom`, `asked` and `mention` calls are not kept back.
+While a Task is held up, `task` calls are kept and not handed over. They are, together, as soon as nothing holds it up. When the last of the needed Tasks that were not done is done, or dropped, that is itself such a call, one for each Task it releases. It has a hop like any change: whoever finished or dropped that Task caused it. Dropping a need that was done already releases nothing. `question`, `workroom`, `asked` and `mention` calls are not kept back.
+
+While a Task **waits** (6.3), the `task` calls from before it began to wait are kept in the same way, until it is open again: the turn that asked has seen to them, even if it fails afterwards. Those that come while it waits are handed over at once, such as an answer to one of several questions, or the Task handed on. The wait begins once: asking something more, or something else in place of a question, does not make older what came during it and has not been given yet. Asking is no call on the assignee, from whichever of its turns.
 
 ## 7. Turns
 

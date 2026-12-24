@@ -251,7 +251,7 @@
     ]
   },
   {
-    "name": "asking someone else instead lets go of the one asked before",
+    "name": "finishing a Task that still asks lets go of the one it asked",
     "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
@@ -263,7 +263,7 @@
       {"op":"end","turn":"$t1","ok":true},
       {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Mind the old readers.","as":"m2"},
       {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"],"as":"t3"}]},
-      {"op":"ask","turn":"$t3","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"finish","turn":"$t3","task":"$k1","text":"v2, it is obvious."},
       {"op":"end","turn":"$t2","ok":true},
       {"wakes":[]},
       {"op":"end","turn":"$t3","ok":true},
@@ -350,10 +350,12 @@
       {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
       {"op":"end","turn":"$t1","ok":true},
       {"op":"assign","by":"alice","task":"$k1","to":"bo"},
-      {"wakes":[]},
-      {"op":"answer","by":"alice","task":"$k1","text":"v2."},
       {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
       {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"answer","by":"alice","task":"$k1","text":"v2."},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
       {"wakes":[]}
     ]
   },
@@ -372,7 +374,7 @@
     ]
   },
   {
-    "name": "a Task that waits for an answer is told what else happened to it only once it is answered",
+    "name": "each answer wakes the assignee as it comes, and the Task waits until the last",
     "spec": "WAKING 6.3",
     "agents": ["ada","bo"],
     "channels": {"general":["ada","bo"]},
@@ -380,11 +382,73 @@
       {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
       {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
       {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"Who still reads v1?"},
       {"op":"end","turn":"$t1","ok":true},
-      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"Nobody."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Let me think.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"op":"answer","by":"alice","task":"$k1","text":"v2"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t5"}]},
+      {"op":"end","turn":"$t5","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "what came while a Task waits is handed over, also when its assignee asks something else before that",
+    "spec": "WAKING 6.4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"Who still reads v1?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"The schema: ask who reads v2 as well.","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"},{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t3"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"answer","by":"alice","task":"$k1","text":"v2."},
+      {"op":"ask","turn":"$t3","task":"$k1","of":"bo","text":"Who reads v1, and who v2?"},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]},{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a turn that asked and then failed is not done again while the Task waits",
+    "spec": "WAKING 6.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":false},
       {"wakes":[]},
       {"op":"answer","by":"alice","task":"$k1","text":"v2"},
-      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a Task handed to the one it asks asks them nothing any more, and is theirs to go on with",
+    "spec": "WAKING 6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"v2."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
     ]
   },
   {
@@ -493,7 +557,7 @@
     ]
   },
   {
-    "name": "asking someone else instead withdraws the first question",
+    "name": "asking someone else too leaves the first question open",
     "spec": "WAKING 6.3",
     "agents": ["ada","bo","cy"],
     "channels": {"general":["ada","bo","cy"]},
@@ -503,10 +567,34 @@
       {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
       {"op":"ask","turn":"$t1","task":"$k1","of":"cy","text":"v1 or v2?"},
       {"op":"end","turn":"$t1","ok":true},
-      {"wakes":[{"agent":"cy","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
-      {"op":"answer","turn":"$t2","task":"$k1","text":"v2"},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"},{"agent":"cy","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t3"}]},
+      {"op":"answer","turn":"$t3","task":"$k1","text":"v2"},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"v2 as well"},
       {"op":"end","turn":"$t2","ok":true},
       {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "asking the same one again withdraws the first question: one answer ends the wait",
+    "spec": "WAKING 6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1, v2 or v3?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"v3"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[],"as":"t3"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"v3 it is.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m1"]}]}
     ]
   },
   {
@@ -594,7 +682,7 @@
       {"op":"end","turn":"$t1","ok":true},
       {"op":"send","by":"alice","to":{"task":"$k1"},"text":"@bo mind the old readers.","as":"m2"},
       {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"],"as":"t3"}]},
-      {"op":"ask","turn":"$t3","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"finish","turn":"$t3","task":"$k1","text":"v2, it is obvious."},
       {"op":"end","turn":"$t3","ok":true},
       {"op":"end","turn":"$t2","ok":true},
       {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t4"}]},
