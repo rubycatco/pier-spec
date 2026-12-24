@@ -48,7 +48,7 @@ In a session that works on a Task, also:
 
 > Add `--on approval` when you need a yes before you act, and say in that first line what a yes lets you do, such as "May I merge PR #81 (`<link>`)? Approve and I merge it".
 
-(Pier's agents end their turn after that without being told. If yours wait in a loop, add: "Then end your turn: the answer comes to you in a new one.")
+(Pier's agents end their turn after that without being told. If yours wait in a loop, add: "When you have asked all you need, end your turn: each answer comes to you in a new one.")
 
 > When you finish, close it with `pier task done T-42 "what you found or changed"`. Lead the result with one short sentence on what the reader can now do or what you found. Include any action they need to take or limit that matters.
 
@@ -109,6 +109,8 @@ When the Task asks it several things, the command names one of them, `<Task>`:`<
 When it has not answered some hours later, once:
 
 > `<asked>`, `<Task>` still waits for your answer to [`<number>`]: `<question>`. Read it with pier read `<Task>` --after `<number - 1>` --limit 1, and answer it with pier task answer `<Task>`.
+
+When the Task asks it several things, the command at the end names this one, `<Task>`:`<number>`.
 
 And when that changes nothing, to the assignee, once:
 

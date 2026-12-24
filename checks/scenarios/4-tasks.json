@@ -435,6 +435,44 @@
     ]
   },
   {
+    "name": "an answer whose turn asked something else and then failed is handed over again while the Task waits",
+    "spec": "WAKING 6.4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"Who still reads v1?"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":1,"why":["question"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","text":"Nobody."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[],"as":"t3"}]},
+      {"op":"ask","turn":"$t3","task":"$k1","of":"alice","text":"Then may v1 go?"},
+      {"op":"end","turn":"$t3","ok":false},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":2,"why":["task"],"messages":[],"as":"t4"}]},
+      {"op":"end","turn":"$t4","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a question taken back before the one asked was given it wakes nobody",
+    "spec": "WAKING 6.3",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something long.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Pick a schema","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"},{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?"},
+      {"op":"withdraw","turn":"$t1","task":"$k1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
     "name": "a Task handed to the one it asks asks them nothing any more, and is theirs to go on with",
     "spec": "WAKING 6.3",
     "agents": ["ada","bo"],

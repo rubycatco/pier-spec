@@ -54,11 +54,11 @@ What a change wakes is in WAKING 6.
 
 ## 4. Waiting for an answer
 
-**Several at once.** A Task can ask several people and agents, and request approvals, each a question by itself: it is asked, answered and replaced alone, and the others stay as they are. The Task waits while one of them is open. A question is never put to the Task's own assignee.
+**Several at once.** A Task can ask several people and agents, and request the owner's approval (5) beside that. Each is a question by itself: it is asked, answered and replaced alone, and the others stay as they are. The Task waits while one of them is open. A question is never put to the Task's own assignee.
 
-**Asking the same one again** takes the place of what was asked of them before, a request for approval included. You MAY let the assignee keep both open, or replace another question than that, when it says so.
+**Asking the same one again** takes the place of what was asked of them before, a request for approval included. You MAY let the assignee keep both open when it says so, such as two requests for approval. Once several are open to the same one, asking them again has to say which it replaces, or that it stands beside them, and is refused when it does not: nothing open is dropped on a guess.
 
-**An answer belongs to one question.** Every question and every request for approval has an id of its own, which is **never used again**: not when it is asked anew in the same words, not after the Task was reopened. An answer or a decision says which one it is for, and is refused when that is no longer open. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this. For an agent, what its turn has seen will do (CONVERSATIONS 4): in Pier it answers without an id, and is refused and shown the question when that turn has not seen it.
+**An answer belongs to one question.** Every question and every request for approval has an id of its own, which is **never used again**: not when it is asked anew in the same words, not after the Task was reopened. An answer or a decision says which one it is for, and is refused when that is no longer open. Otherwise a card that has been on someone's phone for an hour approves something they never read. The id MUST come from what the one answering was shown. A command that looks up the latest one at the moment of answering defeats this. For an agent that is asked one thing, what its turn has seen will do (CONVERSATIONS 4): in Pier it answers without an id, and is refused and shown the question when that turn has not seen it. Asked several, it has to name one.
 
 **An answer** ends its question and calls on the assignee, who may be able to go on with something. The answer to the last one open puts the Task back to open.
 
@@ -66,7 +66,7 @@ What a change wakes is in WAKING 6.
 
 **A message is not an answer.** People and agents can talk in the workroom while the Task waits, the one asked included. It goes on waiting (WAKING 6.3).
 
-**When the Task changes hands**, its questions stand, and the answers call on the new assignee. Whether a question keeps its id or is asked anew under another, in the new assignee's name, is yours to decide. If the new assignee is one that was asked, nobody is left to answer that question: withdraw it or, if the owner can see the Task, put it to them instead.
+**When the Task changes hands**, its questions stand, and the answers call on the new assignee. Whether a question keeps its id or is asked anew under another, in the new assignee's name, is yours to decide. If the new assignee is one that was asked, nobody is left to answer that question, and it is withdrawn. The others stay.
 
 The same goes for a request for approval. An approval is given to the Task, for what its text says: whoever has the Task by then may do that, and nothing more. If yours are meant for one agent alone, withdraw the request when the Task changes hands.
 
@@ -94,8 +94,8 @@ A Task can be made with other Tasks it needs first. Whoever makes it must be abl
 - It is **held up** while any of them is not done. A canceled one was not done: it holds up until it is reopened and done, or no longer needed.
 - One that was done and is reopened holds up again a Task whose assignee has not begun yet. Whether it also holds up one that is under way is yours to decide. Either way, nothing that was asked in it is lost or refused for that.
 - This is worked out when it matters, not stored as a state.
-- It keeps the assignee from being set to work. Whether it also keeps anyone from finishing the Task is yours to decide. It can always be canceled.
-- A need can be dropped later, with the same rights as finishing the Task. If that was the last thing that held the Task up, its calls are handed over (WAKING 6.4). Dropping one that was done already hands over nothing.
+- It keeps the assignee from being set to work. Whether it also keeps anyone from finishing the Task, or the assignee from asking in it before it has begun, is yours to decide. (Pier refuses to ask.) It can always be canceled.
+- A need can be dropped later, with the same rights as finishing the Task. If that was the last thing that held the Task up, that no longer keeps its calls (WAKING 6.4). Dropping one that was done already hands over nothing.
 - Whether needs can be added later is yours to decide. If they can, one that closes a circle MUST be refused, also when two that each make half of it come at the same moment. Tasks in a circle would wait for each other for good.
 
 What it does to waking is in WAKING 6.4.

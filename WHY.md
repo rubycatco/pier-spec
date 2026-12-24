@@ -50,7 +50,7 @@ So an id is good for one question only. If a Task simply numbered what it asks n
 
 Asking the same one again still replaces. In one week of Pier's own work that happened 17 times, and each time the question had been reworded, never meant as a second one. Several questions to the same person that belong together still go into one text.
 
-*WAKING 6.4.* What happened to a waiting Task used to be kept until the answer came, since there was nothing to do with it. With several questions open there is: one answer may be enough to go on with something. What came before the question is still kept, or a turn that asked and then failed would run again and ask again.
+*WAKING 6.4.* What happened to a waiting Task used to be kept until the answer came, since there was nothing to do with it. With several questions open there is: one answer may be enough to go on with something. What came before the first question is still kept, or a turn that asked and then failed would run again and ask again.
 
 ## A decision counts whatever else has happened
 

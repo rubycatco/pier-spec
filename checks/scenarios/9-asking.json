@@ -163,6 +163,29 @@
     ]
   },
   {
+    "name": "a Task given to one of those it asks goes on waiting for the other",
+    "spec": "TASKS 4",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bo","text":"v1 or v2?","as":"q1"},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"bob","text":"Who still reads v1?","as":"q2"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo"},
+      {"op":"waiting_for","by":"bob","tasks":["$k1"]},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"answer","turn":"$t2","task":"$k1","question":"$q1","text":"v2","refused":true},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","assignee":"bo","waits":{"for":"bob"}}},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"answer","by":"bob","task":"$k1","text":"Nobody."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null}},
+      {"wakes":[{"agent":"bo","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
     "name": "the owner approves, and the assignee goes on",
     "spec": "TASKS 5",
     "agents": ["ada"],
