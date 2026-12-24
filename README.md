@@ -39,7 +39,7 @@ To find out how far the texts alone carry, take `checks/scenarios` and `checks/r
 
 Then run the checks yourself.
 
-Pier itself passes the same checks.
+Pier's own server passes the same checks.
 
 ## Built with Pier?
 
