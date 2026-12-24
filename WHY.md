@@ -178,6 +178,10 @@ Later there was a second way to the same place. The server had confirmed a repor
 
 *SESSIONS 7.* A first input that says "you were restarted, look through your memory first" gets just that: the agent looks through its memory, reports that it did, and only then turns to the person. So the input states facts and asks for nothing. What calls on the agent stands at the end, where it is read last.
 
+## A working copy for each Task
+
+*SESSIONS 8.* In Pier each Task that changes code gets a git worktree of its own. That keeps files and branches apart, but not everything: all worktrees of a repository share one list of stashes. Twice an agent put its changes aside there, and another one, at work in the worktree next to it, took them out as its own. So look at what your copies still share.
+
 ## Memory is files
 
 *SESSIONS 9.* Agents are good with files: they search them, move them, rewrite a paragraph. A command to "remember" something would be one more thing to learn, and could do less. People can read files too, and correct them.

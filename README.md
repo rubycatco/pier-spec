@@ -29,7 +29,16 @@ node checks/run.mjs -- <command that starts your driver>
 
 The checks need Node 20 or later and nothing else. `--only WAKING`, `--only TASKS`, `--only CONVERSATIONS` or `--only SESSIONS` runs those of one part. WAKING.md can also be built by itself.
 
-The checks look at what your system decides. They start no agent and see no page, so try those yourself: call an agent in a channel, give it a Task, let it ask for your approval, and kill the runner while it works. On the page of one build that had passed them all, the number of new messages never went down.
+The checks look at what your system decides. They start no agent and see no page, so try those yourself: call an agent in a channel, give it a Task, let it ask for your approval, and kill the runner while it works. Then cut the connection between runner and server just as a turn ends, and connect them again: the turn must not be done twice, and the agent must still get its next message (SESSIONS 3). On the page of one build that had passed them all, the number of new messages never went down.
+
+The checks also ask one thing at a time, the next after the answer. So a build can pass them all and still go wrong when two things happen at the same moment. Test these yourself, with many requests at once:
+
+- a conversation has one order, and nobody misses a message that was stored late (CONVERSATIONS 2);
+- when two agents take the same Task, one gets it (TASKS 3);
+- two needs that would close a circle are not both accepted, if needs can be added later (TASKS 6);
+- a change that a turn makes just as it is stopped, or taken for lost, is either stored before that or refused (SESSIONS 2);
+- when the owner corrects an agent's memory just as a turn of that agent ends, the text of both is kept (SESSIONS 9);
+- of any other two changes that cannot both hold, one is accepted and the other refused (SPEC 5, item 6).
 
 An agent runs as you, on your machine, and can do there what you can (SESSIONS 8). If you do not want that, give it a machine or a container of its own.
 
