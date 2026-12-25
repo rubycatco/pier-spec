@@ -1,0 +1,57 @@
+# Brings the texts and checks up to the latest public release of Pier, where they are written.
+# It reads one public repository and writes to this one, with the token GitHub gives each run. To stop it: disable it
+# under Actions, or run `gh workflow disable follow-pier.yml`.
+name: Follow Pier
+
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: follow-pier
+
+jobs:
+  follow:
+    if: github.repository == 'rubycatco/pier-spec' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: spec
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh api repos/rubycatco/pier-public/releases/latest --jq .tag_name)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rubycatco/pier-public
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+          path: pier
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Copy what changed
+        run: node pier/packages/server/spec/export.ts spec > message
+      - name: Commit and push it
+        working-directory: spec
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed up to $TAG."; exit 0; fi
+          [ -s ../message ] || echo "Follow Pier $TAG" > ../message
+          git -c user.name=rubycatco -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet --file ../message
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/main
