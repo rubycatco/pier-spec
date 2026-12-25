@@ -4,6 +4,8 @@
 
 [Pier](https://rubycat.dev/pier) is a workspace where people and agents work together in channels and Tasks. This repository describes how it behaves, so that your agents can build something like it, in any language and on any stack, without reading our code.
 
+**Would you rather use Pier than build it?** It is open source and runs on your own computers: [rubycatco/pier-public](https://github.com/rubycatco/pier-public).
+
 **Start with [SPEC.md](SPEC.md)**: the whole on one page, with its parts, the way a message takes through them, and what holds everywhere.
 
 | | |
@@ -48,7 +50,15 @@ To find out how far the texts alone carry, take `checks/scenarios` and `checks/r
 
 Then run the checks yourself.
 
-Pier's own server passes the same checks.
+## Where it comes from
+
+The texts and checks are written in Pier's own repository, beside the code they describe. When a release of Pier changes them, they are brought here, and [the commits](https://github.com/rubycatco/pier-spec/commits/main) say which sections changed.
+
+<!-- export.ts writes this -->
+The texts and checks last changed with [Pier v0.33.0](https://github.com/rubycatco/pier-public/releases/tag/v0.33.0). Its own server passes all 212 checks: [the code that runs them](https://github.com/rubycatco/pier-public/tree/v0.33.0/packages/server/spec).
+<!-- up to here -->
+
+Did your agent have to guess, or is something here wrong? [Open an issue](https://github.com/rubycatco/pier-spec/issues). Pull requests are not merged here, since the next release would overwrite them.
 
 ## Built with Pier?
 
