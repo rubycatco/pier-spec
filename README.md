@@ -55,7 +55,7 @@ Then run the checks yourself.
 The texts and checks are written in Pier's own repository, beside the code they describe. When a release of Pier changes them, they are brought here, and [the commits](https://github.com/rubycatco/pier-spec/commits/main) say which sections changed.
 
 <!-- export.ts writes this -->
-The texts and checks last changed with [Pier v0.33.0](https://github.com/rubycatco/pier-public/releases/tag/v0.33.0). Its own server passes all 212 checks: [the code that runs them](https://github.com/rubycatco/pier-public/tree/v0.33.0/packages/server/spec).
+The texts and checks last changed with [Pier v0.34.0](https://github.com/rubycatco/pier-public/releases/tag/v0.34.0). Its own server passes all 235 checks: [the code that runs them](https://github.com/rubycatco/pier-public/tree/v0.34.0/packages/server/spec).
 <!-- up to here -->
 
 Did your agent have to guess, or is something here wrong? [Open an issue](https://github.com/rubycatco/pier-spec/issues). Pull requests are not merged here, since the next release would overwrite them.

@@ -80,6 +80,26 @@
     ]
   },
   {
+    "name": "a question to the owner and a request for approval take each other's place",
+    "spec": "TASKS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"v1 or v2?","as":"q1"},
+      {"op":"request","turn":"$t1","task":"$k1","text":"May I merge v2?","as":"q2"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"waiting","waits":{"for":"alice","kind":"approval","id":"$q2"}}},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q1","text":"v2","refused":true},
+      {"op":"ask","turn":"$t1","task":"$k1","of":"alice","text":"Or rather v3?","as":"q3"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"decide","by":"alice","task":"$k1","request":"$q2","approve":true,"refused":true},
+      {"op":"answer","by":"alice","task":"$k1","question":"$q3","text":"No, v2."},
+      {"op":"task","by":"alice","task":"$k1","stands":{"state":"open","waits":null,"decisions":[]}},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]}
+    ]
+  },
+  {
     "name": "withdrawing takes back all that is open",
     "spec": "TASKS 4",
     "people": ["alice","bob"],
