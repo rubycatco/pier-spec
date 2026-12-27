@@ -1,0 +1,345 @@
+[
+  {
+    "name": "what names a Task is found from the Task, wherever it is written",
+    "spec": "REFERENCES 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[],"stands":{"count":0}},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Is {{K}} done?","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"I mean {{K}}. {{K}}!","as":"m2"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"See {{K}}.","as":"m3"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"The importer: {{K}}","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"The importer","text":"{{K}} is late.","as":"c1"},
+      {"op":"create_task","by":"alice","title":"Another","brief":"As in {{K}}.","as":"k2"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"stands":{"count":6}}
+    ]
+  },
+  {
+    "name": "what names a Doc or a message is found from there",
+    "spec": "REFERENCES 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"name","of":{"doc":"$d1"},"as":"D"},
+      {"op":"name","of":{"message":"$m1"},"as":"M"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Read {{D}} first.","as":"m2"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"And {{M}}.","as":"m3"},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"mentions":[{"message":"$m2"}],"stands":{"count":1}},
+      {"op":"links","by":"alice","of":{"message":"$m1"},"mentions":[{"message":"$m3"}],"stands":{"count":1}},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"As said in {{M}}."}]},
+      {"op":"links","by":"alice","of":{"message":"$m1"},"mentions":[{"message":"$m3"},{"doc":"$d1"}],"stands":{"count":2}}
+    ]
+  },
+  {
+    "name": "a reply in a thread, a comment and a direct message can be named too",
+    "spec": "REFERENCES 1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"A reply","as":"m2"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Why?","as":"c1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Between us","as":"m3"},
+      {"op":"name","of":{"message":"$m2"},"as":"R"},
+      {"op":"name","of":{"message":"$c1"},"as":"C"},
+      {"op":"name","of":{"message":"$m3"},"as":"S"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"{{R}}","as":"m4"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"{{C}}","as":"m5"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"{{S}}","as":"m6"},
+      {"op":"links","by":"alice","of":{"message":"$m2"},"mentions":[{"message":"$m4"}],"stands":{"count":1}},
+      {"op":"links","by":"alice","of":{"message":"$c1"},"mentions":[{"message":"$m5"}],"stands":{"count":1}},
+      {"op":"links","by":"alice","of":{"message":"$m3"},"mentions":[{"message":"$m6"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a reader is not shown what names it where they cannot look, and not told how much",
+    "spec": "REFERENCES 3",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Is {{K}} done?","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Not a word about {{K}}.","as":"m2"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Why {{K}} is late","in":{"direct":"ada"},"as":"d1"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"message":"$m1"},{"message":"$m2"},{"doc":"$d1"}],"stands":{"count":3}},
+      {"op":"links","by":"bob","of":{"task":"$k1"},"mentions":[{"message":"$m1"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a message that is listed because it names a thing is not read by that",
+    "spec": "REFERENCES 3",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"read","by":"alice","in":{"channel":"general"}},
+      {"op":"send","by":"bob","to":{"channel":"general"},"text":"Is {{K}} done?","as":"m1"},
+      {"op":"send","by":"bob","to":{"channel":"general"},"text":"Lunch?","as":"m2"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"message":"$m1"}],"stands":{"count":1}},
+      {"op":"new","by":"alice","in":{"channel":"general"},"ids":["$m1","$m2"]}
+    ]
+  },
+  {
+    "name": "nobody can ask what names a thing they cannot see",
+    "spec": "REFERENCES 3",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"A secret","as":"m1"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Secret.","in":{"direct":"ada"},"as":"d1"},
+      {"op":"create_task","by":"alice","title":"Secret work","from":"$m1","as":"k1"},
+      {"op":"name","of":{"doc":"$d1"},"as":"D"},
+      {"op":"send","by":"bob","to":{"channel":"general"},"text":"What is {{D}}?","as":"m2"},
+      {"op":"links","by":"bob","of":{"message":"$m1"},"refused":true},
+      {"op":"links","by":"bob","of":{"doc":"$d1"},"refused":true},
+      {"op":"links","by":"bob","of":{"task":"$k1"},"refused":true},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"mentions":[{"message":"$m2"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a name in code does not count, and one in a quote does",
+    "spec": "REFERENCES 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Type `{{K}}` there."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Like this:\n\n```\n{{K}}\n```\n"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"How to write it:\n\n```\n{{K}}\n```\n","as":"d1"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[],"stands":{"count":0}},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"> what about {{K}}?\n\nIt is done.","as":"m1"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"message":"$m1"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a longer name is another name",
+    "spec": "REFERENCES 1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"See {{K}}0 and {{K}}23."},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"See {{K}}.","as":"m1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"({{K}})","as":"m2"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"message":"$m1"},{"message":"$m2"}],"stands":{"count":2}}
+    ]
+  },
+  {
+    "name": "a Doc counts by its text as it is now",
+    "spec": "REFERENCES 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"First {{K}}.\n\nThen the rest.","as":"d1"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"doc":"$d1"}],"stands":{"count":1}},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"First {{K}}.","new":"First nothing."}]},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[],"stands":{"count":0}},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"the rest","new":"{{K}} after all"}]},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"doc":"$d1"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a Doc that names a thing on several lines is listed and counted once",
+    "spec": "REFERENCES 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"First {{K}}.\n\nThen {{K}} again, and {{K}}.","as":"d1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"{{K}}, I said {{K}}!","as":"m1"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"doc":"$d1"},{"message":"$m1"}],"stands":{"count":2}}
+    ]
+  },
+  {
+    "name": "a name calls on nobody",
+    "spec": "REFERENCES 1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"name","of":{"doc":"$d1"},"as":"D"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"What of {{K}} and {{D}}?"},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"{{K}}"}]},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "what the system itself reports of a Task does not count",
+    "spec": "REFERENCES 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer fails.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Fix the importer","from":"$m1","as":"k1"},
+      {"op":"finish","by":"alice","task":"$k1","text":"Done."},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[],"stands":{"count":0}}
+    ]
+  },
+  {
+    "name": "the name of a section counts for its Doc",
+    "spec": "REFERENCES 1",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"# Plan\n\n## Merging\n\nOne.","as":"d1"},
+      {"op":"name","of":{"doc":"$d1","section":"Merging"},"as":"S"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"As {{S}} says.","as":"m1"},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"mentions":[{"message":"$m1"}],"stands":{"count":1}}
+    ]
+  },
+  {
+    "name": "a message lists the Tasks that came from it, and a Task those that need it",
+    "spec": "REFERENCES 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Two things to do.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"One","from":"$m1","as":"k1"},
+      {"op":"create_task","by":"alice","title":"Two","from":"$m1","needs":["$k1"],"as":"k2"},
+      {"op":"links","by":"alice","of":{"message":"$m1"},"tasks":["$k1","$k2"]},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"tasks":["$k2"]},
+      {"op":"links","by":"alice","of":{"task":"$k2"},"tasks":[]}
+    ]
+  },
+  {
+    "name": "a Task made from what is said about another, or about a Doc, neither needs the one nor is for the other",
+    "spec": "REFERENCES 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","as":"k1"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"And one more.","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Two","from":"$m1","as":"k2"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"tasks":[]},
+      {"op":"links","by":"alice","of":{"message":"$m1"},"tasks":["$k2"]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Make it two.","as":"c1"},
+      {"op":"create_task","by":"alice","title":"Three","from":"$c1","as":"k3"},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":[]},
+      {"op":"links","by":"alice","of":{"message":"$c1"},"tasks":["$k3"]}
+    ]
+  },
+  {
+    "name": "a Task that needs another is not shown to one who cannot see it",
+    "spec": "REFERENCES 4",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"One","as":"k1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"And between us:","as":"m1"},
+      {"op":"create_task","by":"alice","title":"Two","from":"$m1","needs":["$k1"],"as":"k2"},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"tasks":["$k2"]},
+      {"op":"links","by":"bob","of":{"task":"$k1"},"tasks":[]}
+    ]
+  },
+  {
+    "name": "a Task for a Doc is seen by those who see the Doc, and listed there",
+    "spec": "REFERENCES 4",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","in":{"direct":"ada"},"as":"d1"},
+      {"op":"create_task","by":"alice","title":"Do one","for":"$d1","as":"k1"},
+      {"op":"task","by":"alice","task":"$k1","stands":{"for":"$d1"}},
+      {"op":"task","by":"bob","task":"$k1","refused":true},
+      {"op":"assign","by":"alice","task":"$k1","to":"bo","refused":true},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":["$k1"]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.","stands":{"version":1}},
+      {"op":"finish","by":"alice","task":"$k1","text":"It is done."},
+      {"op":"read","by":"alice","in":{"doc":"$d1"},"shows":[]}
+    ]
+  },
+  {
+    "name": "a line of a Doc that becomes a Task gets its name",
+    "spec": "REFERENCES 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"- fix the importer\n- sing","as":"d1"},
+      {"op":"create_task","by":"alice","title":"Importer","for":"$d1","line":"the importer","assignee":"ada","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"read_doc","by":"alice","doc":"$d1","in_line":["fix the importer","{{K}}"],"stands":{"version":2}},
+      {"op":"links","by":"alice","of":{"task":"$k1"},"mentions":[{"doc":"$d1"}],"stands":{"count":1}},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":["$k1"]},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[]}]}
+    ]
+  },
+  {
+    "name": "a line that gets the name of a Task is then by whoever made the Task",
+    "spec": "REFERENCES 4",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something long.","as":"m_t2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t2"],"as":"t2"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"- one\n- two","as":"d1"},
+      {"op":"create_task","turn":"$t2","title":"Do it","for":"$d1","line":"one","as":"k1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"one","text":"Who?","as":"c1"},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]}]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"two","text":"And here?","as":"c2"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c2"]}]}
+    ]
+  },
+  {
+    "name": "an unread comment on the line holds the Task back, and once shown no longer",
+    "spec": "REFERENCES 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"- one\n- two","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"one","text":"Not yet.","as":"c1"},
+      {"op":"create_task","turn":"$t1","title":"Do it","for":"$d1","line":"one","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"- one\n- two","stands":{"version":1}},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":[]},
+      {"op":"create_task","turn":"$t1","title":"Do it","for":"$d1","line":"one","as":"k1"},
+      {"op":"name","of":{"task":"$k1"},"as":"K"},
+      {"op":"read_doc","by":"alice","doc":"$d1","in_line":["one","{{K}}"],"stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "no Task is made from a line that is not there once, or in code",
+    "spec": "REFERENCES 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"- one\n- two\n- two\n\n```\nthree\n```\n","as":"d1"},
+      {"op":"create_task","by":"alice","title":"Four","for":"$d1","line":"four","refused":true},
+      {"op":"create_task","by":"alice","title":"Two","for":"$d1","line":"two","refused":true},
+      {"op":"create_task","by":"alice","title":"Three","for":"$d1","line":"three","refused":true},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":[]},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"version":1}},
+      {"op":"settle_doc","by":"alice","doc":"$d1"},
+      {"op":"create_task","by":"alice","title":"One","for":"$d1","line":"one","refused":true},
+      {"op":"links","by":"alice","of":{"doc":"$d1"},"tasks":[]}
+    ]
+  }
+]

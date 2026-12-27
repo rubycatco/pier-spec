@@ -1,0 +1,698 @@
+[
+  {
+    "name": "a change by quoting makes the next version, and the owner can still read the one before",
+    "spec": "DOCUMENTS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"Ship in May.\n\nTell everyone.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"in May","new":"in June"}],"stands":{"version":2}},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Ship in June.\n\nTell everyone.","stands":{"version":2}},
+      {"op":"read_doc","by":"alice","doc":"$d1","version":1,"is":"Ship in May.\n\nTell everyone."}
+    ]
+  },
+  {
+    "name": "an edit whose old text is missing, there twice or the same as the new is skipped, and the others are made",
+    "spec": "DOCUMENTS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.\n\nTwo.\n\nThree.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"2."},{"old":"Nine.","new":"9."},{"old":"One.","new":"One."},{"old":"Three.","new":"3."}],"stands":{"version":2,"skipped":[0,1,2]}},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nTwo.\n\nTwo.\n\n3.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "each edit is made in the text that those before it have left",
+    "spec": "DOCUMENTS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."},{"old":"Uno.","new":"Eins."}],"stands":{"version":2,"skipped":[]}},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Eins.\n\nTwo.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a change of which no edit fits is refused, and changes nothing",
+    "spec": "DOCUMENTS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"2."}],"refused":true},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Three.","new":"3."}],"refused":true},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"Two.","new":"2."}],"refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nTwo.\n\nTwo.","stands":{"version":1}}
+    ]
+  },
+  {
+    "name": "what two have changed in different places is put together",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.\n\nThree.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"One.\n\nTwo.\n\nDrei.\n\nFour.","stands":{"version":3}},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nTwo.\n\nDrei.\n\nFour.","stands":{"version":3}}
+    ]
+  },
+  {
+    "name": "what two have added at the same place all stays, and is there once when it is the same",
+    "spec": "DOCUMENTS 3",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"write_doc","by":"bob","doc":"$d1","base":1,"text":"One.\n\nBob.\n\nTwo."},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"One.\n\nAlice.\n\nTwo."},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nBob.\n\nAlice.\n\nTwo.","stands":{"version":3}},
+      {"op":"write_doc","by":"bob","doc":"$d1","base":3,"text":"One.\n\nBob.\n\nAlice.\n\nTwo.\n\nBoth."},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":3,"text":"One.\n\nBob.\n\nAlice.\n\nTwo.\n\nBoth."},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nBob.\n\nAlice.\n\nTwo.\n\nBoth.","stands":{"version":4}}
+    ]
+  },
+  {
+    "name": "a block that one has changed and another removed is a conflict",
+    "spec": "DOCUMENTS 3",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","by":"bob","doc":"$d1","edits":[{"old":"Two.","new":"2."}]},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"One.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\n2.","stands":{"version":2}},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d2"},
+      {"op":"write_doc","by":"bob","doc":"$d2","base":1,"text":"One."},
+      {"op":"write_doc","by":"alice","doc":"$d2","base":1,"text":"One.\n\n2.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d2","is":"One.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a text that changes nothing makes no version, and is not refused",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"One.\n\nTwo.","stands":{"version":1}},
+      {"op":"settle_doc","by":"alice","doc":"$d1"},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"One.\n\nTwo.","stands":{"version":1}},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"version":1,"settled":true}}
+    ]
+  },
+  {
+    "name": "two items of one list are two blocks",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"- one\n- two\n- three","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"- one","new":"- uno"}]},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"- one\n- two\n- drei"},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"- uno\n- two\n- drei","stands":{"version":3}}
+    ]
+  },
+  {
+    "name": "when two have changed the same place in different ways, the second is refused and nothing of it is stored",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"Eins.\n\nTwo.\n\nThree.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nTwo.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "an agent's whole text does not change what another wrote, unless it quotes it",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Mine.\n\nAlso mine.","as":"d1"},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":1,"text":"Better.\n\nAlso mine.\n\nNew.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Mine.\n\nAlso mine.","stands":{"version":1}},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Mine.","new":"Better."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Better.\n\nAlso mine.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "an agent's whole text does not remove what another wrote",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Mine.\n\nAlso mine.","as":"d1"},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":1,"text":"Mine.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Mine.\n\nAlso mine.","stands":{"version":1}}
+    ]
+  },
+  {
+    "name": "an agent that leaves what others wrote gets the rest of its text in",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Mine.\n\nAlso mine.","as":"d1"},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":1,"text":"Better.\n\nAlso mine.\n\nNew.","keep_others":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Mine.\n\nAlso mine.\n\nNew.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "leaving what others wrote settles no conflict",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":1,"text":"Eins.\n\nZwei.","keep_others":true,"refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nTwo.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "whoever changed a block last is its author",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":2,"text":"Eins.\n\nTwo."},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Eins.\n\nTwo.","stands":{"version":3}},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"Eins.","new":"One."}]},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":4,"text":"Uno.\n\nTwo.","refused":true}
+    ]
+  },
+  {
+    "name": "a person's whole text may change what others wrote",
+    "spec": "DOCUMENTS 3",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"Uno."},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a Doc kept in a direct conversation is there for its two alone",
+    "spec": "DOCUMENTS 1",
+    "people": ["alice","bob"],
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something long.","as":"m_t2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t2"],"as":"t2"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Secret.","in":{"direct":"ada"},"as":"d1"},
+      {"op":"read_doc","turn":"$t1","doc":"$d1","is":"Secret."},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Secret.","new":"Top secret."}]},
+      {"op":"read_doc","by":"bob","doc":"$d1","refused":true},
+      {"op":"read_doc","turn":"$t2","doc":"$d1","refused":true},
+      {"op":"edit_doc","turn":"$t2","doc":"$d1","edits":[{"old":"Top secret.","new":"Open."}],"refused":true},
+      {"op":"comment","by":"bob","doc":"$d1","text":"Hm.","refused":true},
+      {"op":"read","by":"bob","in":{"doc":"$d1"},"refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Top secret.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a Doc without a home, or in a channel, is there for everyone",
+    "spec": "DOCUMENTS 1",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Open.","as":"d1"},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Open too.","in":{"channel":"general"},"as":"d2"},
+      {"op":"read_doc","by":"bob","doc":"$d1","is":"Open."},
+      {"op":"read_doc","turn":"$t1","doc":"$d1","is":"Open."},
+      {"op":"read_doc","by":"bob","doc":"$d2","is":"Open too."},
+      {"op":"edit_doc","by":"bob","doc":"$d1","edits":[{"old":"Open.","new":"Wide open."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Wide open.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a change is recorded in the Doc's conversation and calls on nobody",
+    "spec": "DOCUMENTS 4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"@ada one."}]},
+      {"wakes":[]},
+      {"op":"read","by":"alice","in":{"doc":"$d1"},"shows":[],"events":[{"kind":"event","by":"alice"}]}
+    ]
+  },
+  {
+    "name": "a comment about a passage calls on its author alone",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something long.","as":"m_t2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t2"],"as":"t2"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"edit_doc","turn":"$t2","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Why one?","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]}]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"Zwei.","text":"Why two?","as":"c2"},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c2"]}]}
+    ]
+  },
+  {
+    "name": "a comment about the whole Doc calls on all whose words are in it",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo","cy"],
+    "channels": {"general":["ada","bo","cy"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Something long.","as":"m_t2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t2"],"as":"t2"}]},
+      {"op":"send","by":"alice","to":{"direct":"cy"},"text":"Something long.","as":"m_t3"},
+      {"wakes":[{"agent":"cy","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t3"],"as":"t3"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.\n\nThree.","as":"d1"},
+      {"op":"edit_doc","turn":"$t3","doc":"$d1","edits":[{"old":"Two.","new":"Deux."}]},
+      {"op":"edit_doc","turn":"$t2","doc":"$d1","edits":[{"old":"Deux.","new":"Zwei."}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"comment","by":"alice","doc":"$d1","text":"Too long.","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]},{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]}]}
+    ]
+  },
+  {
+    "name": "a comment also calls on those it mentions, but not on one who cannot see the Doc",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"@bo is that so?","as":"c1"},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"t1"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"Two.","in":{"direct":"ada"},"as":"d2"},
+      {"op":"comment","by":"alice","doc":"$d2","on":"Two.","text":"@bo @ada and that?","as":"c2"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d2"},"hop":0,"why":["mention"],"messages":["$c2"]}]}
+    ]
+  },
+  {
+    "name": "a reply calls on those who wrote in that comment thread",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"@bo your view?","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"t2"},{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"t3"}]},
+      {"op":"comment","turn":"$t3","doc":"$d1","text":"It is one.","reply_to":"$c1"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]},
+      {"op":"comment","by":"alice","doc":"$d1","text":"Are you sure?","as":"c3","reply_to":"$c1"},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c3"]}]}
+    ]
+  },
+  {
+    "name": "agents answering each other's comments come to an end",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"@bo ask ada.","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"a0"},{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"b0"}]},
+      {"op":"end","turn":"$a0","ok":true},
+      {"op":"comment","turn":"$b0","doc":"$d1","text":"@ada really?","as":"c2","reply_to":"$c1"},
+      {"op":"end","turn":"$b0","ok":true},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":1,"why":["mention"],"messages":["$c2"],"as":"a1"}]},
+      {"op":"comment","turn":"$a1","doc":"$d1","text":"Yes.","as":"c3","reply_to":"$c1"},
+      {"op":"end","turn":"$a1","ok":true},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":2,"why":["mention"],"messages":["$c3"],"as":"b2"}]},
+      {"op":"comment","turn":"$b2","doc":"$d1","text":"Really?","as":"c4","reply_to":"$c1"},
+      {"op":"end","turn":"$b2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":3,"why":["mention"],"messages":["$c4"],"as":"a3"}]},
+      {"op":"comment","turn":"$a3","doc":"$d1","text":"Yes!","as":"c5","reply_to":"$c1","not_woken":["bo"]},
+      {"op":"end","turn":"$a3","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "an ordinary message about a Doc calls only on those it mentions",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"doc":"$d1"},"text":"This is about the Doc.","as":"m1"},
+      {"wakes":[]},
+      {"op":"send","by":"alice","to":{"doc":"$d1"},"text":"@bo have a look.","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "a comment has to quote what is there exactly once",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"Three.","text":"Where?","refused":true},
+      {"op":"comment","by":"alice","doc":"$d1","on":"Two.","text":"Which?","refused":true},
+      {"op":"read","by":"alice","in":{"doc":"$d1"},"shows":[]}
+    ]
+  },
+  {
+    "name": "a comment outlives its words, and says in which version they went",
+    "spec": "DOCUMENTS 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Why?","as":"c1"},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"comments":[{"id":"$c1","on":"One.","text":"Why?","resolved":false,"changed_in":null}]}},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"Zwei.","new":"Two."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"comments":[{"id":"$c1","on":"One.","text":"Why?","resolved":false,"changed_in":3}]}}
+    ]
+  },
+  {
+    "name": "a reply opens a resolved comment thread again",
+    "spec": "DOCUMENTS 5",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"bob","doc":"$d1","on":"One.","text":"Why?","as":"c1"},
+      {"op":"resolve","by":"alice","doc":"$d1","comment":"$c1"},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"comments":[{"id":"$c1","resolved":true}]}},
+      {"op":"comment","by":"bob","doc":"$d1","text":"I still wonder.","as":"c2","reply_to":"$c1"},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"comments":[{"id":"$c1","resolved":false},{"id":"$c2","reply_to":"$c1"}]}}
+    ]
+  },
+  {
+    "name": "an unread comment holds back a change to its passage, and once shown no longer",
+    "spec": "DOCUMENTS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"read_doc","turn":"$t1","doc":"$d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one.","as":"c1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}],"refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nTwo.","stands":{"version":1}},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nTwo.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a comment about another passage holds nothing back",
+    "spec": "DOCUMENTS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one."},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nZwei.","stands":{"version":2}},
+      {"op":"write_doc","turn":"$t1","doc":"$d1","base":2,"text":"Uno.\n\nZwei.","refused":true}
+    ]
+  },
+  {
+    "name": "an unread reply holds back a change anywhere in the block, until the words it is about are gone",
+    "spec": "DOCUMENTS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One. And more.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one.","as":"c1"},
+      {"op":"read_doc","turn":"$t1","doc":"$d1"},
+      {"op":"comment","by":"bob","doc":"$d1","text":"Why not?","reply_to":"$c1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}]},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"And more.","new":"And less."}],"refused":true},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"comment","by":"bob","doc":"$d1","text":"I see.","reply_to":"$c1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Uno.","new":"Eins."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Eins. And more.\n\nZwei.","stands":{"version":4}}
+    ]
+  },
+  {
+    "name": "an unread comment about the whole Doc holds back every change by an agent, and none by a person",
+    "spec": "DOCUMENTS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","text":"All wrong."},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}],"refused":true},
+      {"op":"edit_doc","by":"bob","doc":"$d1","edits":[{"old":"Two.","new":"Deux."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nDeux.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a comment that was read with the Doc holds nothing back",
+    "spec": "DOCUMENTS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one."},
+      {"op":"read_doc","turn":"$t1","doc":"$d1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a resolved comment holds nothing back, until someone replies",
+    "spec": "DOCUMENTS 6",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one.","as":"c1"},
+      {"op":"resolve","by":"alice","doc":"$d1","comment":"$c1"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"One!"}]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"Two.","text":"Not two.","as":"c2"},
+      {"op":"resolve","by":"alice","doc":"$d1","comment":"$c2"},
+      {"op":"comment","by":"bob","doc":"$d1","text":"But it is.","as":"c3","reply_to":"$c2"},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}],"refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One!\n\nTwo.","stands":{"version":2}}
+    ]
+  },
+  {
+    "name": "a settled Doc changes only for one who says that it is opened again",
+    "spec": "DOCUMENTS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"settle_doc","by":"alice","doc":"$d1"},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"settled":true}},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}],"refused":true},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"Uno."}],"refused":true},
+      {"op":"write_doc","by":"alice","doc":"$d1","base":1,"text":"Uno.\n\nTwo.","refused":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"One.\n\nTwo.","stands":{"version":1}},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}],"reopen":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"settled":false}},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Two.","new":"Zwei."}]},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nZwei.","stands":{"version":3}}
+    ]
+  },
+  {
+    "name": "a settled Doc can still be commented on",
+    "spec": "DOCUMENTS 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Fine.","as":"c0"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c0"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"settle_doc","by":"alice","doc":"$d1"},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"settled":true,"comments":[{"id":"$c0","resolved":false}]}},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Or not.","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]}]}
+    ]
+  },
+  {
+    "name": "a reply to a comment carries the versions made for it, once",
+    "spec": "DOCUMENTS 8",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one.","as":"c1"},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"],"as":"t2"}]},
+      {"op":"read_doc","turn":"$t2","doc":"$d1"},
+      {"op":"edit_doc","turn":"$t2","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"edit_doc","turn":"$t2","doc":"$d1","edits":[{"old":"Two.","new":"Dos."}]},
+      {"op":"comment","turn":"$t2","doc":"$d1","text":"Changed.","as":"c2","reply_to":"$c1"},
+      {"op":"comment","turn":"$t2","doc":"$d1","text":"Both.","as":"c3","reply_to":"$c1"},
+      {"op":"read","by":"alice","in":{"doc":"$d1"},"shows":[{"id":"$c1","changed":null},{"id":"$c2","changed":[{"doc":"$d1","from":1,"to":3}]},{"id":"$c3","changed":null}]}
+    ]
+  },
+  {
+    "name": "what a turn in a Task says there carries its versions, and what it says elsewhere does not",
+    "spec": "DOCUMENTS 8",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","as":"d1"},
+      {"op":"create_task","by":"alice","title":"Translate it","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"send","turn":"$t1","to":{"channel":"general"},"text":"Nearly done.","as":"m1"},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"It is translated.","as":"m2"},
+      {"op":"read","by":"alice","in":{"channel":"general"},"shows":[{"id":"$m1","changed":null}]},
+      {"op":"read","by":"alice","in":{"task":"$k1"},"shows":[{"id":"$m2","changed":[{"doc":"$d1","from":1,"to":2}]}]}
+    ]
+  },
+  {
+    "name": "versions by others are not carried as the turn's own, and a message that is held back uses none up",
+    "spec": "DOCUMENTS 8",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.\n\nTwo.\n\nThree.","as":"d1"},
+      {"op":"create_task","by":"alice","title":"Translate it","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"Two.","new":"Deux."}]},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"Three.","new":"Drei."}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"Words.","as":"d2"},
+      {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Wait.","as":"m1"},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"Done?","check":true,"held":["$m1"]},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"Done.","as":"m2","check":true},
+      {"op":"read","by":"alice","in":{"task":"$k1"},"shows":[{"id":"$m1","changed":null},{"id":"$m2","changed":[{"doc":"$d1","from":1,"to":2},{"doc":"$d1","from":3,"to":4},{"doc":"$d2","from":0,"to":1}]}]}
+    ]
+  },
+  {
+    "name": "whoever cannot see the Doc is not told that it was changed",
+    "spec": "DOCUMENTS 8",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_doc","by":"alice","title":"Plan","text":"One.","in":{"direct":"ada"},"as":"d1"},
+      {"op":"create_task","by":"alice","title":"Translate it","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"edit_doc","turn":"$t1","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"send","turn":"$t1","to":{"task":"$k1"},"text":"It is translated.","as":"m1"},
+      {"op":"read","by":"alice","in":{"task":"$k1"},"shows":[{"id":"$m1","changed":[{"doc":"$d1"}]}]},
+      {"op":"read","by":"bob","in":{"task":"$k1"},"shows":[{"id":"$m1","changed":null}]}
+    ]
+  },
+  {
+    "name": "a reply to a comment deals with the call, also from a turn elsewhere",
+    "spec": "WAKING 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.","as":"d1"},
+      {"op":"comment","by":"alice","doc":"$d1","on":"One.","text":"Not one.","as":"c1"},
+      {"op":"read_doc","turn":"$t1","doc":"$d1"},
+      {"op":"read","turn":"$t1","in":{"doc":"$d1"}},
+      {"op":"comment","turn":"$t1","doc":"$d1","text":"True, I will see to it.","reply_to":"$c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a Doc, its versions and its comments are there after a crash",
+    "spec": "SPEC 5",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m_t1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m_t1"],"as":"t1"}]},
+      {"op":"create_doc","turn":"$t1","title":"Plan","text":"One.\n\nTwo.","as":"d1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"edit_doc","by":"alice","doc":"$d1","edits":[{"old":"One.","new":"Uno."}]},
+      {"op":"comment","by":"alice","doc":"$d1","on":"Two.","text":"Why?","as":"c1"},
+      {"crash":true},
+      {"op":"read_doc","by":"alice","doc":"$d1","is":"Uno.\n\nTwo.","stands":{"version":2}},
+      {"op":"read_doc","by":"alice","doc":"$d1","version":1,"is":"One.\n\nTwo."},
+      {"op":"read_doc","by":"alice","doc":"$d1","stands":{"comments":[{"id":"$c1","on":"Two.","text":"Why?","resolved":false}]}},
+      {"wakes":[{"agent":"ada","in":{"doc":"$d1"},"hop":0,"why":["mention"],"messages":["$c1"]}]}
+    ]
+  }
+]
