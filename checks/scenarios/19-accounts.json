@@ -1,0 +1,234 @@
+[
+  {
+    "name": "nothing begins on an account that ran out until the limit is over, whatever turns from before say",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"And the backups?","as":"m2"},
+      {"wakes":[]},
+      {"op":"pass","minutes":90},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t3"},{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t4"}]}
+    ]
+  },
+  {
+    "name": "the limit of one account holds up the agents on it, and nobody else",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"bo","account":"team"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1","account":"own"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2","account":"team"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"And the backups?","as":"m2"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t3","account":"team"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"pass","minutes":90},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t4","account":"own"}]}
+    ]
+  },
+  {
+    "name": "a turn whose account cannot be used waits for it, and uses no other",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team"},
+      {"op":"account","account":"team","now":"gone"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1","account":"own"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]},
+      {"op":"account","account":"team","now":"back"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2","account":"team"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "an account that somebody else signed in to is not the one that was chosen",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"team"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"account","account":"team","now":"another"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Two.","as":"m1"},
+      {"wakes":[]},
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2","account":"team","apart":["$t1"]}]}
+    ]
+  },
+  {
+    "name": "until the owner chooses, an agent uses the machine's own account, whoever is signed in to it",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"own"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"account","account":"own","now":"another"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Two.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2","account":"own","apart":["$t1"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"choose_account","by":"alice","agent":"ada","account":"own"},
+      {"op":"account","account":"own","now":"another"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Three.","as":"m2"},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "only the owner chooses which account an agent uses",
+    "spec": "SESSIONS 2",
+    "people": ["alice","bob"],
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"own"}]},
+      {"op":"choose_account","by":"bob","agent":"ada","account":"team","refused":true},
+      {"op":"choose_account","turn":"$t1","agent":"ada","account":"team","refused":true},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Two.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2","account":"own"}]}
+    ]
+  },
+  {
+    "name": "a turn at work keeps its account, and what is said meanwhile is handed over once",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"own"}]},
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"And the backups?","as":"m1"},
+      {"any":true},
+      {"op":"send","turn":"$t1","to":{"direct":"alice"},"text":"Nearly there."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"drain":true},
+      {"given":{"agent":"ada","message":"$m1","times":1}},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"What is next?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t2","account":"team","apart":["$t1"]}]}
+    ]
+  },
+  {
+    "name": "an agent begins a new session on another account, and again when it is back on the first",
+    "spec": "SESSIONS 6",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"own"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Two.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2","account":"team","apart":["$t1"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"choose_account","by":"alice","agent":"ada","account":"own"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Three.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t3","account":"own","apart":["$t1","$t2"]}]}
+    ]
+  },
+  {
+    "name": "when an account runs out the agent goes on on the next of its order, and is back on the first once that has something left",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team","next":["own"]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"team"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2","account":"own","apart":["$t1"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Two.","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t3","account":"own"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]},
+      {"op":"pass","minutes":90},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Three.","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t4","account":"team","apart":["$t1","$t2","$t3"]}]}
+    ]
+  },
+  {
+    "name": "a turn at work stays on its account when the first of the order has something left again",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team","next":["own"]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"team"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2","account":"own"}]},
+      {"op":"pass","minutes":90},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"And the backups?","as":"m1"},
+      {"any":true},
+      {"op":"send","turn":"$t2","to":{"direct":"alice"},"text":"Nearly there."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"drain":true},
+      {"given":{"agent":"ada","message":"$m1","times":1}},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"What is next?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t3","account":"team","apart":["$t2"]}]}
+    ]
+  },
+  {
+    "name": "an account that cannot be used is passed over, and one outside the order is never used",
+    "spec": "SESSIONS 2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "accounts": ["own","team","spare"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team","next":["spare"]},
+      {"op":"account","account":"team","now":"gone"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"One.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1","account":"spare"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"wakes":[]},
+      {"op":"account","account":"team","now":"back"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t2","account":"team","apart":["$t1"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "the limit of an account holds up those who have no other, and nobody else",
+    "spec": "SESSIONS 2",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "accounts": ["own","team"],
+    "steps": [
+      {"op":"choose_account","by":"alice","agent":"ada","account":"team","next":["own"]},
+      {"op":"choose_account","by":"alice","agent":"bo","account":"team"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada @bo compare notes","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1","account":"team"},{"agent":"bo","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t2","account":"team"}]},
+      {"op":"end","turn":"$t1","ok":false,"limit":60},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"And the backups?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t3","account":"own"}]},
+      {"op":"end","turn":"$t3","ok":true},
+      {"op":"pass","minutes":90},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m2"],"as":"t4","account":"team"}]}
+    ]
+  }
+]
