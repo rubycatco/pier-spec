@@ -58,7 +58,7 @@ Then run the checks yourself.
 The texts and checks are written in Pier's own repository, beside the code they describe. When a release of Pier changes them, they are brought here, and [the commits](https://github.com/rubycatco/pier-spec/commits/main) say which sections changed.
 
 <!-- export.ts writes this -->
-The texts and checks are ahead of the latest release, [Pier v0.36.0](https://github.com/rubycatco/pier-public/releases/tag/v0.36.0). What is newer is about the accounts an agent program uses: what happens when one runs out, and how several stand side by side (SESSIONS 2 and 6, and the 12 checks in [19-accounts.json](checks/scenarios/19-accounts.json)). It comes from the Pier we run ourselves, whose code for it is not public yet. That server passes all 310 checks. v0.36.0 passes the other 298: [the code that runs them](https://github.com/rubycatco/pier-public/tree/v0.36.0/packages/server/spec).
+The texts and checks last changed with [Pier v0.37.0](https://github.com/rubycatco/pier-public/releases/tag/v0.37.0). Its own server passes all 310 checks: [the code that runs them](https://github.com/rubycatco/pier-public/tree/v0.37.0/packages/server/spec).
 <!-- up to here -->
 
 Did your agent have to guess, or is something here wrong? [Open an issue](https://github.com/rubycatco/pier-spec/issues). Pull requests are not merged here, since the next release would overwrite them.
