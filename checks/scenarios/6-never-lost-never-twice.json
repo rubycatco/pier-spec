@@ -230,9 +230,9 @@
       {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
       {"op":"send","by":"alice","to":{"task":"$k1"},"text":"Use the staging data.","as":"m2"},
       {"op":"read","turn":"$t2","in":{"task":"$k1"}},
-      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"Will do."},
+      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"Will do.","as":"m3"},
       {"op":"end","turn":"$t2","ok":true},
-      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["workroom"],"messages":["$m2"]}]}
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task","workroom"],"messages":["$m2","$m3"]}]}
     ]
   },
   {
@@ -303,6 +303,133 @@
       {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["followed"],"messages":["$m2"],"as":"t3"}]},
       {"op":"end","turn":"$t3","ok":true},
       {"wakes":[]}
+    ]
+  },
+  {
+    "name": "with two seats for talk, an agent is at work in two conversations, and in a third once one is free",
+    "spec": "WAKING 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada and this","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada and that","as":"m3"},
+      {"wakes":[]},
+      {"crash":true},
+      {"wakes":[]},
+      {"op":"end","turn":"$t0","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m3"],"as":"t2"}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "with two seats for talk, a person's call goes before an agent's that has waited longer",
+    "spec": "WAKING 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"One topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Another topic","as":"m2"},
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Ask ada.","as":"b0"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$b0"],"as":"tb"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada something else","as":"m3"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m3"],"as":"t1"}]},
+      {"op":"send","turn":"$tb","to":{"thread":"$m1"},"text":"@ada from bo","as":"m4"},
+      {"op":"send","by":"alice","to":{"thread":"$m2"},"text":"@ada from alice","as":"m5"},
+      {"wakes":[]},
+      {"op":"end","turn":"$t0","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m2"},"hop":0,"why":["mention"],"messages":["$m5"]}]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":1,"why":["mention"],"messages":["$m4"]}]}
+    ]
+  },
+  {
+    "name": "a call in a thread waits for the turn that was given the message it hangs from, though a seat is free",
+    "spec": "WAKING 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada look at the build","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada the nightly one","as":"m2"},
+      {"wakes":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t2"}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "with two seats for talk, a reply from either deals with a call that waits for one",
+    "spec": "WAKING 7",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"Topic","as":"m1"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada something else","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada is the build green?","as":"m3"},
+      {"wakes":[]},
+      {"op":"read","turn":"$t0","in":{"thread":"$m1"}},
+      {"op":"send","turn":"$t0","to":{"thread":"$m1"},"text":"It is."},
+      {"op":"end","turn":"$t0","ok":true},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a reply in a thread leaves the call to the turn at work on the message it hangs from",
+    "spec": "WAKING 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Ask ada.","as":"b0"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$b0"],"as":"tb"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada look at the build","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$tb","to":{"thread":"$m1"},"text":"@ada it is the nightly one","as":"m2"},
+      {"op":"read","turn":"$t0","in":{"thread":"$m1"}},
+      {"op":"send","turn":"$t0","to":{"thread":"$m1"},"text":"I looked in."},
+      {"wakes":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":1,"why":["mention"],"messages":["$m2"]}]}
+    ]
+  },
+  {
+    "name": "a reply in its thread leaves a call to the turn at work where it was made",
+    "spec": "WAKING 7",
+    "agents": ["ada","bo"],
+    "channels": {"general":["ada","bo"]},
+    "talks": 2,
+    "steps": [
+      {"op":"send","by":"alice","to":{"direct":"bo"},"text":"Ask ada.","as":"b0"},
+      {"wakes":[{"agent":"bo","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$b0"],"as":"tb"}]},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t0"}]},
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"@ada look at the build","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":0,"why":["mention"],"messages":["$m1"],"as":"t1"}]},
+      {"op":"send","turn":"$tb","to":{"channel":"general"},"text":"@ada and at the nightly one","as":"m2"},
+      {"op":"read","turn":"$t0","in":{"channel":"general"}},
+      {"op":"send","turn":"$t0","to":{"thread":"$m2"},"text":"I looked in."},
+      {"wakes":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"channel":"general"},"hop":1,"why":["mention"],"messages":["$m2"]}]}
     ]
   }
 ]

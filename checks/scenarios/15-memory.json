@@ -147,7 +147,23 @@
     ]
   },
   {
-    "name": "of two changes made at the same time neither is lost for good",
+    "name": "what could not be stored as a turn ended is stored without another turn",
+    "spec": "SESSIONS 9",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"write_memory","by":"alice","agent":"ada","file":"main","text":"- Reports are due on Monday.\n"},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Something long.","as":"m0"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m0"],"as":"t1"}]},
+      {"op":"write_memory","turn":"$t1","agent":"ada","file":"main","text":"- Reports are due on Tuesday.\n"},
+      {"op":"memory_store","now":"away"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"memory_store","now":"back"},
+      {"op":"read_memory","by":"alice","agent":"ada","file":"main","holds":["Tuesday"],"versions":[{"by":"alice","text":"Monday"},{"by":"ada","text":"Tuesday"}]}
+    ]
+  },
+  {
+    "name": "two changes made at the same time both stand",
     "spec": "SESSIONS 9",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
@@ -158,7 +174,7 @@
       {"op":"write_memory","by":"alice","agent":"ada","file":"main","text":"- Deploys go out on Tuesday.\n"},
       {"op":"write_memory","turn":"$t1","agent":"ada","file":"main","text":"- Deploys go out on Wednesday.\n"},
       {"op":"end","turn":"$t1","ok":true},
-      {"op":"read_memory","by":"alice","agent":"ada","file":"main","holds":["Deploys go out on"],"versions":[{"text":"Monday"},{"by":"alice","text":"Tuesday"},{"by":"ada","text":"Wednesday"}]}
+      {"op":"read_memory","by":"alice","agent":"ada","file":"main","holds":["Tuesday","Wednesday"],"versions":[{"text":"Monday"},{"by":"alice","text":"Tuesday"},{"by":"ada","text":"Wednesday"}]}
     ]
   }
 ]

@@ -501,7 +501,7 @@
     ]
   },
   {
-    "name": "what the assignee says in its Task from a turn elsewhere wakes nobody",
+    "name": "what the assignee says in its Task from a turn elsewhere wakes it there",
     "spec": "WAKING 6.2",
     "agents": ["ada"],
     "channels": {"general":["ada"]},
@@ -511,7 +511,27 @@
       {"op":"end","turn":"$t1","ok":true},
       {"op":"send","by":"alice","to":{"direct":"ada"},"text":"The importer: also check dates.","as":"m1"},
       {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
-      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"Also check dates."},
+      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"Also check dates.","as":"m2"},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["task"],"messages":["$m2"],"as":"t3"}]},
+      {"op":"send","turn":"$t3","to":{"task":"$k1"},"text":"Dates are checked too."},
+      {"op":"end","turn":"$t3","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "what the assignee says from elsewhere in a Task that has ended wakes nobody",
+    "spec": "WAKING 6.2",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"send","by":"alice","to":{"direct":"ada"},"text":"Thank you!","as":"m1"},
+      {"wakes":[{"agent":"ada","in":{"direct":"alice"},"hop":0,"why":["direct"],"messages":["$m1"],"as":"t2"}]},
+      {"op":"send","turn":"$t2","to":{"task":"$k1"},"text":"Alice is content."},
       {"op":"end","turn":"$t2","ok":true},
       {"wakes":[]}
     ]

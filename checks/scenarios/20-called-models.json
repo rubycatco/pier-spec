@@ -1,0 +1,179 @@
+[
+  {
+    "name": "models called together bring one return, once the last has reported, with what each said",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]},
+      {"op":"report","call":"$c1","model":"south","text":"It loses the last row."},
+      {"wakes":[]},
+      {"op":"report","call":"$c1","model":"north","text":"Nothing has to change."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["It loses the last row.","Nothing has to change."]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a model that failed is named in the return with what the other said",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"op":"report","call":"$c1","model":"south"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["It loses the last row.","south"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "models that all failed bring a return as well",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"north"},
+      {"op":"report","call":"$c1","model":"south"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["north","south"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a model that does not report holds the return up until the time is over, and calls on nobody afterwards",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"op":"pass","minutes":5},
+      {"wakes":[]},
+      {"op":"pass","minutes":1440},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["It loses the last row.","south"]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"op":"report","call":"$c1","model":"south","text":"Nothing has to change."},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "what models report while their agent is at work there waits for the end of the turn",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"op":"report","call":"$c1","model":"south","text":"Nothing has to change."},
+      {"wakes":[]},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["It loses the last row.","Nothing has to change."]}]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "models that are called off bring no return, whatever they report",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"send","by":"alice","to":{"channel":"general"},"text":"The importer is ready.","as":"m1"},
+      {"op":"send","by":"alice","to":{"thread":"$m1"},"text":"@ada does it lose rows?","as":"m2"},
+      {"wakes":[{"agent":"ada","in":{"thread":"$m1"},"hop":0,"why":["mention"],"messages":["$m2"],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"op":"call_off","turn":"$t1","return":"$c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"south","text":"Nothing has to change."},
+      {"wakes":[]},
+      {"op":"pass","minutes":1440},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "the end of a Task calls off the models called in it, and reopening it brings none back",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"op":"reopen","by":"alice","task":"$k1","text":"One more thing."},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t2"}]},
+      {"op":"report","call":"$c1","model":"south","text":"Nothing has to change."},
+      {"op":"finish","turn":"$t2","task":"$k1","text":"Done."},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]},
+      {"op":"pass","minutes":1440},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "in a Task that has ended no models can be called",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"finish","turn":"$t1","task":"$k1","text":"Done."},
+      {"op":"call_models","turn":"$t1","models":["north"],"text":"Was it right?","refused":true},
+      {"op":"end","turn":"$t1","ok":true},
+      {"wakes":[]}
+    ]
+  },
+  {
+    "name": "a call of models outlives the system, and brings its return once",
+    "spec": "WAKING 5.4",
+    "agents": ["ada"],
+    "channels": {"general":["ada"]},
+    "models": ["north","south"],
+    "steps": [
+      {"op":"create_task","by":"alice","title":"Fix the importer","assignee":"ada","as":"k1"},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":0,"why":["task"],"messages":[],"as":"t1"}]},
+      {"op":"call_models","turn":"$t1","models":["north","south"],"text":"Does the importer lose rows?","as":"c1"},
+      {"op":"end","turn":"$t1","ok":true},
+      {"op":"report","call":"$c1","model":"north","text":"It loses the last row."},
+      {"crash":true},
+      {"wakes":[]},
+      {"op":"report","call":"$c1","model":"south","text":"Nothing has to change."},
+      {"crash":true},
+      {"wakes":[{"agent":"ada","in":{"task":"$k1"},"hop":1,"why":["return"],"messages":[],"as":"t2","tells":["It loses the last row.","Nothing has to change."]}]},
+      {"crash":true},
+      {"wakes":[]},
+      {"op":"end","turn":"$t2","ok":true},
+      {"wakes":[]}
+    ]
+  }
+]
